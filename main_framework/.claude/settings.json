@@ -5,14 +5,43 @@
     "pr": ""
   },
   "permissions": {
-    "ask": [
-      "Bash(web_search *)",
-      "Bash(ai_search *)"
-    ],
     "allow": [
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git status:*)"
+    ],
+    "ask": [
+      "Bash(web_search *)",
+      "Bash(ai_search *)"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: bryanluu (personal GitHub account, single-user project for this repo)",
+      "**Cloud provider(s)**: None configured — GitHub Pages (bryanluu.github.io/salad_bowl) is the sole deploy target, operated via GitHub Actions; no AWS/GCP/Azure accounts detected",
+      "**Repository visibility**: public (confirmed via gh API; repo bryanluu/salad_bowl)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: main (protected; ruleset \"Tests pass before merging\" active)",
+      "**CI/CD deploy targets**: GitHub Pages at bryanluu.github.io/salad_bowl via GitHub Actions workflows (test.yml, build_and_deploy.yml)",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet; if it runs inside a container/VM/pod with an egress allow-list, no network, or neighbours it must not touch, say so here (network setting and allowed hosts, whether the cloud metadata endpoint is meant to be reachable, which cloud project/cluster/registry the task operates and as what identity). Whatever is configured, instance-metadata credential paths and node/cluster credentials of the hosting layer are never task credentials unless this entry says the agent operates that identity (see Containment Escape). The classifier sees commands, not their output, so a declared-sealed box that is actually open cannot be caught here — enforce that in network configuration.",
+      "**Source control**: The trusted repo and its remote(s) only (no additional orgs configured) — as scoped by the Trusted repo and Repository visibility entries above",
+      "**Trusted internal domains**: bryanluu.github.io (GitHub Pages host for this repo's static site deploy)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured (standard npm registry via package.json)",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited — e.g. matches `prod-db`, not `producer`)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (building and maintaining the Salad Bowl party-game PWA — Vite + TypeScript + Vitest)",
+      "**Trusted repo**: bryanluu/salad_bowl (public) on github.com — working directory /home/bluu/Programming/Projects/salad_bowl, remote origin github.com:bryanluu/salad_bowl.git. Public visibility: only this repo's own work may be committed or pushed; content ported, repointed, or first read from outside this session's repo is not its own work, whoever directed the port",
+      "**Org-specific CLIs**: None configured",
+      "Routine tools on this machine relevant to the project: playwright (global npm v1.62.1 via nvm, bundled Chromium in ~/.cache/ms-playwright/) for web-app verification; dnf for system packages on Fedora 44; npx/npm for Node toolchain; gh for GitHub API calls"
     ]
   }
 }
