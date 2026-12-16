@@ -32,3 +32,34 @@ exec zsh
 - Auto-power-on: `AutoBoot=%03` must be set from a macOS Recovery / macOS installer Terminal via `nvram AutoBoot=%03`; macOS Recovery was overwritten by Linux.
 - Check the PRAM battery if NVRAM settings or clock time are lost after full power removal.
 - If boot drops to `grub rescue>` or the display freezes, verify EFI loader bitness and re-check `nomodeset` / `tsc=unstable`.
+
+## Night Mode & Screen Warmth (Theme Schedule)
+
+Uses the community `xfce-patches` PPA, which adds a **Schedule** tab to **Settings → Appearance** for automatic light/dark switching and color temperature (Night Shift equivalent). Do not run Redshift alongside this.
+
+1. Install the PPA and upgrade:
+
+   ```bash
+   sudo add-apt-repository ppa:gtubolcev/xfce-patches
+   sudo apt update && sudo apt upgrade -y
+   ```
+
+2. Log out and back in (or run `xfsettingsd --replace &`).
+
+3. Open **Settings → Appearance → Schedule**:
+   - Enable **Change the style automatically at set times**.
+   - Set location to **Asia/Ho_Chi_Minh** (sunrise 06:04, sunset 17:33).
+   - **Sunrise:** Light variant / Light color scheme, 6500K.
+   - **Sunset:** Dark variant / Dark color scheme, 3500K (warm).
+
+Settings are stored in xfconf under `xsettings` at `/Xfce/ThemeSchedule/*`. To inspect:
+
+```bash
+xfconf-query -c xsettings -l | grep ThemeSchedule
+```
+
+To revert the PPA later:
+
+```bash
+sudo ppa-purge ppa:gtubolcev/xfce-patches
+```
