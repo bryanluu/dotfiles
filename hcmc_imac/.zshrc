@@ -117,15 +117,5 @@ alias mkdir="mkdir -pv"
 
 source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-# Add Go
-export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:$HOME/go/bin
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/home/bluu/.lmstudio/bin"
-# End of LM Studio CLI section
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
+# Run Keychain
+eval "$(keychain --eval --quiet ~/.ssh/id_ecdsa)"
