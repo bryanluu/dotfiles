@@ -12,6 +12,10 @@ export ZSH="$HOME/.oh-my-zsh"
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="agnoster"
+export AGNOSTER_CONTEXT_BG="#000000"
+export AGNOSTER_CONTEXT_FG="#FFFFFF"
+export AGNOSTER_DIR_BG="#4B4E53"
+export AGNOSTER_DIR_FG="#D0D0D0"
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
