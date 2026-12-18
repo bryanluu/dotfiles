@@ -9,3 +9,4 @@
 # Windows
 Thumbs.db
 **/.claude/settings.local.json
+__pycache__/
