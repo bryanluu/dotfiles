@@ -63,3 +63,10 @@ To revert the PPA later:
 ```bash
 sudo ppa-purge ppa:gtubolcev/xfce-patches
 ```
+
+## GitHub SSH Key
+
+The key keeps its passphrase, as the disk isn't encrypted and the account is shared. It's asked for the first time GitHub is used after a restart, then kept in memory for every terminal:
+
+- `.zshrc` starts one SSH agent with `keychain --noask`, so opening a terminal never asks.
+- `.ssh/config` adds the key to that agent on first use.

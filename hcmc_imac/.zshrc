@@ -117,5 +117,5 @@ alias mkdir="mkdir -pv"
 
 source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-# Run Keychain
-eval "$(keychain --eval --quiet ~/.ssh/id_ecdsa)"
+# Share one SSH agent between terminals. The key is added on first use, see ~/.ssh/config
+eval "$(keychain --eval --quiet --noask)"
