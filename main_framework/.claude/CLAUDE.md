@@ -28,3 +28,4 @@
 
 - When opening a PR, ask whether to delete the local branch (and the GitHub one, if still there) once it's merged.
   If yes, check later that it was merged into `main` (`git branch -d` refuses unmerged work), then delete it.
+- After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
