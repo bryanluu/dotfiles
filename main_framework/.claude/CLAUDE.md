@@ -23,3 +23,8 @@
 - Why: GitHub moves the next PR's base to `main` only when it deletes the merged branch itself. If the branch is
   deleted any other way, the next PR is closed. Bryan merges from the GitHub iOS app, where a PR's base can't be changed.
 - In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
+
+## After pull requests are merged
+
+- When opening a PR, ask whether to delete the local branch (and the GitHub one, if still there) once it's merged.
+  If yes, check later that it was merged into `main` (`git branch -d` refuses unmerged work), then delete it.
