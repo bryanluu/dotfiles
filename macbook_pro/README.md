@@ -26,3 +26,14 @@ exec zsh
 
 - Uses macOS defaults and Homebrew where applicable.
 - Keep machine-specific macOS overrides in this folder rather than the root repo.
+
+## GitHub SSH Key
+
+`.ssh/config` gets the key's passphrase from the macOS Keychain. Save it there once:
+
+```bash
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519   # or whatever the key is called
+ssh -T git@github.com
+```
+
+If `~/.ssh/config` already exists, copy the `Host github.com` section into it instead of linking the file with Stow.
