@@ -14,3 +14,12 @@
 ## iMac
 
 - Before working on the iMac, read `~/.claude/imac.md`. It covers connecting, what not to break, and how to ask for `sudo`.
+
+## Chains of pull requests
+
+- When asked for several PRs where each builds on the one before (stacked PRs), first check that the repo
+  deletes merged branches by itself: `gh api repos/OWNER/REPO -q .delete_branch_on_merge`. If it's `false`,
+  ask to turn it on (`gh api -X PATCH repos/OWNER/REPO -F delete_branch_on_merge=true`).
+- Why: GitHub moves the next PR's base to `main` only when it deletes the merged branch itself. If the branch is
+  deleted any other way, the next PR is closed. Bryan merges from the GitHub iOS app, where a PR's base can't be changed.
+- In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
