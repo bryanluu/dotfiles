@@ -48,7 +48,8 @@ export PATH=~/.local/bin:$PATH
 # Hook up direnv, see https://direnv.net/docs/hook.html
 eval "$(direnv hook zsh)"
 
-source "${XDG_CONFIG_HOME:-$HOME/.config}/asdf-direnv/zshrc"
+# Only there once asdf-direnv has been set up
+[[ -r $XDG_CONFIG_HOME/asdf-direnv/zshrc ]] && source "$XDG_CONFIG_HOME/asdf-direnv/zshrc"
 eval $(thefuck --alias)
 
 # Created by `userpath` on 2024-01-25 00:35:59
