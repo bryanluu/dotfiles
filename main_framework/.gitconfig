@@ -1,23 +1,10 @@
-[user]
-	name = Bryan Luu
-	email = loc.bryan.luu@gmail.com
-[init]
-	defaultBranch = main
-[color]
-	ui = auto
-[alias]
-	co = checkout
-	br = branch
-	ci = commit
-	st = status
-	unstage = reset HEAD --
-	last = log -1 HEAD
-	undo = reset --mixed HEAD~1
-	publish = push --set-upstream origin HEAD
-	shove = push -f
+# Settings shared by every machine
+[include]
+	path = ~/.dotfiles/common/shared/gitconfig
+
+# Only for this machine
 [core]
 	editor = nvim
-	excludesfile = /home/bluu/.gitignore
 [maintenance]
 	repo = /home/bluu/.oh-my-zsh
 	repo = /home/bluu/.oh-my-zsh/plugins/zsh-snap

@@ -1,0 +1,17 @@
+# Settings shared by every machine
+[include]
+	path = ~/.dotfiles/common/shared/gitconfig
+
+# Only for this machine
+[core]
+	editor = nvim
+[maintenance]
+	repo = /Users/bluu/.oh-my-zsh
+	repo = /Users/bluu/.oh-my-zsh/plugins/zsh-snap
+	repo = /Users/bluu/.oh-my-zsh/plugins/zsh-autocomplete
+	repo = /Users/bluu/.oh-my-zsh/plugins/zsh-autosuggestions
+	repo = /Users/bluu/.oh-my-zsh/plugins/zsh-syntax-highlighting
+	repo = /Users/bluu/.oh-my-zsh/custom/plugins/znap
+	repo = /Users/bluu/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+	repo = /Users/bluu/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+	repo = /Users/bluu/.oh-my-zsh/custom/plugins/marlonrichert/zsh-autocomplete
