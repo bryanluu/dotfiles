@@ -1,9 +1,11 @@
 #!/bin/bash
 STATE_DIR="/var/lib/fwupd-fde-warn"
 STATE_FILE="$STATE_DIR/last-notified"
-UPDATES=$(fwupdmgr get-updates 2>&1)
+# Only the devices that have an update. The plain text also names the ones that
+# are up to date, which set off false alerts
+UPDATES=$(fwupdmgr get-updates --json 2>/dev/null | grep '"Name"')
 
-if echo "$UPDATES" | grep -qiE "system firmware|dbx|bios"; then
+if echo "$UPDATES" | grep -qiE 'system firmware|bios|dbx|kek|uefi ca|"db"'; then
   CURRENT_HASH=$(echo "$UPDATES" | sha256sum | cut -d' ' -f1)
   mkdir -p "$STATE_DIR"
   LAST_HASH=""
