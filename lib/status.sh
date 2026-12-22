@@ -17,8 +17,8 @@ elif ! git cat-file -e "$latest" 2>/dev/null; then
 else
   behind=$(git rev-list --count "HEAD..$latest")
   ahead=$(git rev-list --count "$latest..HEAD")
-  [ "$behind" = 0 ] || note "$behind commits behind main on GitHub"
-  [ "$ahead" = 0 ] || note "$ahead commits that aren't in main on GitHub"
+  [ "$behind" = 0 ] || note "commits behind main on GitHub: $behind"
+  [ "$ahead" = 0 ] || note "commits that aren't in main on GitHub: $ahead"
 fi
 
 changes=$(git status --porcelain)
