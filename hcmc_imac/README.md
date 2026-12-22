@@ -44,6 +44,8 @@ Uses the community `xfce-patches` PPA, which adds a **Schedule** tab to **Settin
    sudo apt update && sudo apt upgrade -y
    ```
 
+   This also installs any new kernel, which would drop the patched graphics driver. Run `dotfiles health` first: if it warns about the kernel, update only these packages instead.
+
 2. Log out and back in (or run `xfsettingsd --replace &`).
 
 3. Open **Settings → Appearance → Schedule**:
