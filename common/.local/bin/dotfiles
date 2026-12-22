@@ -70,6 +70,32 @@ on_every_machine() { # script-file arguments...
   return $failed
 }
 
+# One line for each result of a sync, so nothing gets missed further up
+sync_summary() { # apply or preview
+  local machine name out code updated='' current='' missed='' programs='' reason
+  for machine in $(all_machines "$repo"); do
+    name=$(printf %s "$machine" | tr _ -) out=$tmp/$machine.out code=$(cat "$tmp/$machine.code")
+    if [ "$code" != 0 ]; then
+      if [ "$code" = 255 ] && [ "$machine" != "$me" ]; then reason=$(explain_ssh_error "$tmp/$machine.err" | head -1)
+      else reason=$(cat "$out" "$tmp/$machine.err" | grep -E '^(Skipped: |install.sh: |Couldn)' | head -1) || true; fi
+      reason=$(printf %s "$reason" | sed 's/^ *//; s/^Skipped: //; s/^install.sh: //; s/[.:]$//; s/\. .*//')
+      missed="$missed  Missed: $name (${reason:-something failed, see above})
+"
+    elif grep -E '^(New commits|Settings to link|Links to files no longer)' "$out" > /dev/null; then updated="$updated, $name"
+    else current="$current, $name"; fi
+    if grep '^Missing programs' "$out" > /dev/null; then programs="$programs, $name"; fi
+  done
+  printf '%sSummary%s\n' "$bold" "$plain"
+  if [ -n "$updated" ]; then
+    if [ "$1" = apply ]; then echo "  Updated: ${updated#, }"; else echo "  Would update: ${updated#, }"; fi
+  fi
+  [ -z "$current" ] || echo "  Already up to date: ${current#, }"
+  printf %s "$missed"
+  [ -z "$programs" ] || echo "  Missing programs: ${programs#, }. Run ./install.sh there to add them"
+  if [ "$1" = preview ]; then echo "Nothing was changed. To update the machines that are ready: dotfiles sync --apply"
+  elif [ -n "$missed" ]; then echo "Once the missed ones are ready, run it again: dotfiles sync --apply"; fi
+}
+
 # Read over HTTPS, as that never needs a key. Gives nothing if GitHub is out of reach
 latest_main() {
   GIT_TERMINAL_PROMPT=0 git ls-remote "$github" refs/heads/main 2>/dev/null | cut -f1 || true
@@ -107,7 +133,7 @@ case $command in
     cp "$repo/lib/update.sh" "$tmp/script"
     code=0
     on_every_machine "$tmp/script" "$mode" || code=$?
-    [ "$mode" = apply ] || echo "Nothing was changed. To update the machines that are ready: dotfiles sync --apply"
+    sync_summary "$mode"
     exit $code ;;
   health)
     cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
