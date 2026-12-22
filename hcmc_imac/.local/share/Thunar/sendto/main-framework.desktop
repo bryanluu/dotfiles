@@ -3,5 +3,5 @@ Type=Application
 Name=Main Framework
 Comment=Send the selected files to Main Framework's Downloads over SSH
 Icon=computer
-Exec=send-to-main-framework %F
+Exec=send-via-ssh main-framework %F
 Terminal=false
