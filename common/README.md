@@ -6,7 +6,7 @@ Settings and commands shared by the MacBook Pro, Main Framework and the iMac. Li
 
 There are two kinds of file here:
 
-- **Linked into the home folder by Stow**, because they're the same everywhere: `.vimrc` and the commands in `.local/bin`.
+- **Linked into the home folder by Stow**, because they're the same everywhere: `.vimrc`, the commands in `.local/bin`, and Claude Code's shared instructions and `/draft-commit` in `.claude`.
 - **Loaded by path**, in `shared/`. Each machine's own `.zshrc`, `.tmux.conf` and `.gitconfig` loads the shared file first, then adds its own colours, paths and extras. This needs the repo at `~/.dotfiles`.
 
 | Shared file | Loaded by |
@@ -21,6 +21,12 @@ To change something on every machine, edit it here. To change it on one, edit th
 ## Commands
 
 - **`term-copy`:** copies text to the clipboard, wherever you're connected from. `echo hello | term-copy` or `term-copy "hello"`.
+
+## Claude Code
+
+- **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
+- **`.claude/commands/`:** shared commands, such as `/draft-commit`.
+- **One machine only:** put instructions in that machine's `.claude/CLAUDE.md`, and permissions in its `.claude/settings.json`.
 
 ## Keep it private
 

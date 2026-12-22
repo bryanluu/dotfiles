@@ -1,9 +1,6 @@
-# User preferences (global — all projects)
+# User preferences (Main Framework, all projects)
 
-## Commit messages
-
-- Keep commit message titles at most 50 characters (count any `:gitmoji:` prefix).
-- If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
+Preferences for every machine are in `~/.claude/rules/shared.md`, which Claude Code loads by itself.
 
 ## Web verification with Playwright
 
@@ -15,17 +12,14 @@
 
 - Before working on the iMac, read `~/.claude/imac.md`. It covers connecting, what not to break, and how to ask for `sudo`.
 
-## Chains of pull requests
+## Sending files to Bryan's devices
 
-- When asked for several PRs where each builds on the one before (stacked PRs), first check that the repo
-  deletes merged branches by itself: `gh api repos/OWNER/REPO -q .delete_branch_on_merge`. If it's `false`,
-  ask to turn it on (`gh api -X PATCH repos/OWNER/REPO -F delete_branch_on_merge=true`).
-- Why: GitHub moves the next PR's base to `main` only when it deletes the merged branch itself. If the branch is
-  deleted any other way, the next PR is closed. Bryan merges from the GitHub iOS app, where a PR's base can't be changed.
-- In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
-
-## After pull requests are merged
-
-- When opening a PR, ask whether to delete the local branch (and the GitHub one, if still there) once it's merged.
-  If yes, check later that it was merged into `main` (`git branch -d` refuses unmerged work), then delete it.
-- After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
+- Before sharing, check which device Bryan is typing from right now. Not `$SSH_CONNECTION`: it's fixed when the
+  session starts, and Bryan reattaches the same tmux session from different devices. Instead, take the most
+  recently active tmux client (`tmux list-clients -F '#{client_activity} #{client_tty}' | sort -rn | head -1`),
+  find its tty in `who` for the address it came from, and match that to a device in `tailscale status`.
+- From the iPad (`ipad-pro`, Termius): also send each file with `tailscale file cp <file> ipad-pro:`, so he doesn't
+  have to copy it over himself. It lands in the Tailscale app's files on the iPad.
+- From the iMac (`hcmc-imac`): copy each file over SSH into `~/Downloads/claude/` there
+  (`scp -o BatchMode=yes <file> bluu@HCMC-iMac:Downloads/claude/`). Taildrop to Linux waits for
+  `tailscale file get`, so don't use it. Read `~/.claude/imac.md` first; it's a shared family PC.
