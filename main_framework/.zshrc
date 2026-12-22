@@ -22,3 +22,6 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # Quick fix for `code` issues on Wayland
 alias code='code --ozone-platform=wayland'
+
+# Start the desktop, so Jump Desktop can connect. This machine starts without one
+alias desktop-on='sudo systemctl isolate graphical.target'

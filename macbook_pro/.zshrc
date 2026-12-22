@@ -45,7 +45,8 @@ eval "$(direnv hook zsh)"
 
 # Only there once asdf-direnv has been set up
 [[ -r $XDG_CONFIG_HOME/asdf-direnv/zshrc ]] && source "$XDG_CONFIG_HOME/asdf-direnv/zshrc"
-eval $(thefuck --alias)
+# Type oops to correct the last command
+(( $+commands[thefuck] )) && eval $(thefuck --alias oops)
 
 # Created by `userpath` on 2024-01-25 00:35:59
 export PATH="$PATH:/Users/bluu/Library/Application Support/hatch/pythons/3.9/python/bin"
