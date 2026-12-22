@@ -16,6 +16,8 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd -P)
 # shellcheck source=lib/links.sh
 . "$repo/lib/links.sh"
+# shellcheck source=lib/machines.sh
+. "$repo/lib/machines.sh"
 # Homebrew isn't on the PATH over SSH
 PATH=$PATH:/opt/homebrew/bin:/usr/local/bin
 
@@ -37,11 +39,8 @@ die() { echo "install.sh: $*" >&2; exit 1; }
 say() { printf '\n%s\n' "$*"; }
 has() { command -v "$1" > /dev/null 2>&1; }
 
-# ---- Which machine is this? The folder is its name with _ instead of -
-if [ -z "$machine" ]; then
-  if [ "$(uname)" = Darwin ]; then machine=macbook_pro
-  else machine=$(hostname | cut -d. -f1 | tr 'A-Z-' 'a-z_'); fi
-fi
+# ---- Which machine is this?
+[ -n "$machine" ] || machine=$(this_machine)
 [ -f "$repo/$machine/.stow-local-ignore" ] ||
   die "no folder for '$machine' that works with common/. Choose one with --machine NAME."
 echo "Machine: $machine"

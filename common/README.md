@@ -22,6 +22,15 @@ To change something on every machine, edit it here. To change it on one, edit th
 
 - **`term-copy`:** copies text to the clipboard, wherever you're connected from. `echo hello | term-copy` or `term-copy "hello"`.
 
+### `dotfiles`
+
+Looks after the dotfiles on every machine, from any of them. It reaches the others over SSH by their Tailscale names, and says so if one is offline or asleep.
+
+- **`dotfiles status`:** each machine's branch, whether it's behind GitHub, uncommitted changes and broken links. It only reads.
+- **`dotfiles each 'df -h /'`:** runs one command on every machine that's online.
+
+Main Framework can reach the other two without a passphrase. From the iMac or MacBook, run `ssh-add` first.
+
 ## Claude Code
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
