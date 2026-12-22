@@ -10,7 +10,6 @@ check() { # name command...
 }
 
 while IFS= read -r file; do
-  case $file in framework_laptop/*) continue ;; esac # no longer looked after
   case $file in
     *.zshrc|*.zshenv|common/shared/zshrc) check "$file" zsh -n "$file"; continue ;;
     lib/*.sh) check "$file" shellcheck -S warning -s bash -e SC2034 "$file"; continue ;;

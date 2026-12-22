@@ -6,13 +6,14 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). S
 
 | Folder | Machine | Role | Prompt palette |
 |---|---|---|---|
-| [`common/`](common/README.md) | Every machine except the Framework Laptop | Shared settings and commands | |
+| [`common/`](common/README.md) | Every machine | Shared settings and commands | |
 | `macbook_pro/` | MacBook Pro (macOS) | Primary mobile machine | 2A Soft Rainbow |
 | `main_framework/` | Framework Desktop | Primary Linux workstation | Black + Framework Orange |
-| `framework_laptop/` | Framework Laptop | Deprecated / sparing use | Muted Dark Grey |
 | `hcmc_imac/` | Early 2009 iMac (`iMac9,1`) | Linux Mint Xfce Tailscale node in Ho Chi Minh City | Jungle Green + Lime |
 
 Each machine folder has its own `README.md` with hardware notes and machine-specific setup.
+
+The Framework Laptop's folder was removed in December 2026. The tag [`last-with-framework-laptop`](https://github.com/bryanluu/dotfiles/tree/last-with-framework-laptop/framework_laptop) still has it.
 
 ## Install or update
 
@@ -33,8 +34,6 @@ After that, `dotfiles update` does the same and gets the latest changes first. `
 - **Programs:** lists any that are missing, and asks before installing them with Homebrew, `dnf` or `apt`. It never upgrades what's already there. Add `--extras` for bigger ones, such as Neovim and Ollama.
 - **Settings:** links `common/` and the machine's own folder with Stow, and removes links to files that are gone from the repo.
 - **Your files:** makes a backup first, and moves anything in the way into it.
-
-It covers every machine except the Framework Laptop, which is linked on its own: `cd ~/.dotfiles/framework_laptop && stow -v . --target=$HOME`.
 
 ### Back up and undo
 
