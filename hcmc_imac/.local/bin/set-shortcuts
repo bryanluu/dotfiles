@@ -67,6 +67,11 @@ window '<Primary><Alt>Left' left_workspace_key
 window '<Primary><Alt>Right' right_workspace_key
 window '<Primary><Shift><Alt>Left' move_window_left_workspace_key
 window '<Primary><Shift><Alt>Right' move_window_right_workspace_key
+# The same keys through Jump, where swap-jump-keys makes Option act as Command
+window '<Primary><Super>Left' prev_workspace_key
+window '<Primary><Super>Right' next_workspace_key
+window '<Primary><Shift><Super>Left' move_window_prev_workspace_key
+window '<Primary><Shift><Super>Right' move_window_next_workspace_key
 
 # Apps and system
 run '<Super>a' "xfce4-appfinder"

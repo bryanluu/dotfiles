@@ -114,6 +114,15 @@ Xfce keeps the keys in a file it rewrites itself, so Stow can't link them. To ch
 
 The window manager only honours one key per action, so `set-shortcuts` removes any other key for the ones it sets, such as the number pad's for tiling.
 
+### Through Jump Desktop
+
+The iPad keeps some Command shortcuts for itself, such as Command+Space and Command+Tab. So in Jump, **use Option wherever a shortcut above says Command**, and the other way round. For example, Option+Left tiles a window, and Option+Shift+3 saves a screenshot.
+
+- **Start menu:** tap Command, as on the iMac.
+- **Workspaces:** still Control+Option+Left / Right.
+
+`swap-jump-keys` does this at login, for Jump's virtual keyboard only, so the iMac's own keyboard works as usual even while Jump is connected. `swap-jump-keys --undo` turns it off until the next login.
+
 ### Workspace indicator
 
 The panel shows workspaces 1 to 4 next to the menu, with the current one highlighted. Click one to switch. To set it up again:

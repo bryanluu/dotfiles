@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Jump keyboard
+Comment=Swap Option and Command for Jump Desktop only
+Exec=sh -c "sleep 5; exec swap-jump-keys"
+OnlyShowIn=XFCE;
+Terminal=false
