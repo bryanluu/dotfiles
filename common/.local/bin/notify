@@ -4,6 +4,7 @@
 #   notify macbook-pro "Backup finished"     another computer, by its Tailscale name
 #   notify iphone "Done"                     a phone or tablet, through the ntfy app
 #   notify here "Tea is ready"               this computer
+#   notify iphone,hcmc-imac "Done"           several, separated by commas
 #   some-command; notify iphone "Done"       after a long command
 #   notify HOST --title "Title" "Text"       default title: which computer sent it
 #   notify --setup iphone [TOPIC]            set up a phone, once per computer
@@ -49,6 +50,15 @@ fi'
 case $1 in
   -h|--help) usage; exit ;;
   --setup) [ $# -gt 1 ] || die "which device? For example: notify --setup iphone"; setup "$2" "${3:-}"; exit ;;
+esac
+
+# Several devices: do each on its own, so one that fails doesn't stop the others
+case ${1:-} in *,*)
+  devices=$(printf %s "$1" | tr , ' ') failed=
+  shift
+  for device in $devices; do "$0" "$device" "$@" || failed="$failed $device"; done
+  [ -z "$failed" ] || { echo "notify: couldn't notify:$failed" >&2; exit 1; }
+  exit ;;
 esac
 
 device=$1

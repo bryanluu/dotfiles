@@ -3,12 +3,22 @@
 # there. They go in a folder named after this one, such as ~/Downloads/HCMC-iMac.
 # For devices without SSH, see send-via-taildrop.
 # Usage: send-via-ssh HOST FILE...
+#        send-via-ssh main-framework,macbook-pro FILE...    several computers
 #        or on the iMac, right-click a file, then Send To > Main Framework
 #
 # It can't ask for a password or passphrase, so the key has to work without one, or
 # be loaded with ssh-add first.
 
 [ $# -gt 1 ] || { echo "usage: send-via-ssh HOST FILE..." >&2; exit 2; }
+# Several devices: do each on its own, so one that fails doesn't stop the others
+case $1 in *,*)
+    devices=$(printf %s "$1" | tr , ' ') failed=
+    shift
+    for device in $devices; do "$0" "$device" "$@" || failed="$failed $device"; done
+    [ -z "$failed" ] || { echo "send-via-ssh: couldn't send to:$failed" >&2; exit 1; }
+    exit ;;
+esac
+
 host=$1
 from=$(hostname | cut -d. -f1)
 shift

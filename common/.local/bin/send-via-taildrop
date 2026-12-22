@@ -1,23 +1,34 @@
 #!/bin/sh
 # Send files to a phone, tablet or computer with Tailscale's Taildrop, and show a
 # notification. For computers this one can reach over SSH, see send-via-ssh.
-# Usage: send-via-taildrop ipad|iphone|macbook FILE...
+# Usage: send-via-taildrop ipad|iphone|macbook|imac|framework FILE...
+#        send-via-taildrop ipad,macbook FILE...    several devices
+#        Tailscale's own names work too, such as ipad-pro
 #        or on the iMac, right-click a file, then Send To > iPad or MacBook Pro
 #
-# Not for sending to Main Framework: Linux only saves these files while something
-# there is waiting for them, as receive-files does on the iMac.
+# On Linux, receive-files has to be running at the other end to save them.
 
-usage() { echo "usage: send-via-taildrop ipad|iphone|macbook|imac FILE..." >&2; exit 2; }
+usage() { echo "usage: send-via-taildrop ipad|iphone|macbook|imac|framework FILE..." >&2; exit 2; }
+[ $# -gt 1 ] || usage
+# Several devices: do each on its own, so one that fails doesn't stop the others
+case $1 in *,*)
+    devices=$(printf %s "$1" | tr , ' ') failed=
+    shift
+    for device in $devices; do "$0" "$device" "$@" || failed="$failed $device"; done
+    [ -z "$failed" ] || { echo "send-via-taildrop: couldn't send to:$failed" >&2; exit 1; }
+    exit ;;
+esac
+
 downloads=
 case $1 in
-    ipad) host=ipad-pro device=iPad ;;
+    ipad|ipad-pro) host=ipad-pro device=iPad ;;
     iphone) host=iphone device=iPhone ;;
-    macbook) host=macbook-pro device="MacBook Pro" downloads=/Users/bluu/Downloads ;;
-    imac) host=hcmc-imac device=iMac downloads=/home/bluu/Downloads ;;
+    macbook|macbook-pro) host=macbook-pro device="MacBook Pro" downloads=/Users/bluu/Downloads ;;
+    imac|hcmc-imac) host=hcmc-imac device=iMac downloads=/home/bluu/Downloads ;;
+    framework|main-framework) host=main-framework device="Main Framework" downloads=/home/bluu/Downloads ;;
     *) usage ;;
 esac
 shift
-[ $# -gt 0 ] || usage
 
 # The Mac app keeps its command inside the app
 if command -v tailscale >/dev/null; then
