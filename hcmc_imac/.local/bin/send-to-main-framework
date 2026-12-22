@@ -1,0 +1,54 @@
+#!/bin/bash
+# Send files to ~/Downloads on Main Framework over SSH, and show a notification.
+# Their paths there are copied, so they can be pasted into Claude Code.
+# Usage: send-to-main-framework FILE...
+#        or right-click a file, then Send To > Main Framework
+
+host=main-framework
+[ $# -gt 0 ] || { echo "usage: send-to-main-framework FILE..." >&2; exit 2; }
+
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a "Send to Main Framework" -t 5000 -i "$1" "$2" "$text"
+}
+fail() { # file, reason
+    printf '%s: %s\n' "$1" "$2" >&2
+    notify dialog-error "Couldn't send to Main Framework" "$(basename "$1"): $2"
+    exit 1
+}
+
+log=$(mktemp) || exit 1
+trap 'rm -f "$log"' EXIT
+paths=()
+for file in "$@"; do
+    [ -f "$file" ] || fail "$file" "not a file"
+    name=$(basename "$file")
+    case $name in
+        ?*.*) stem=${name%.*} ext=.${name##*.} ;;
+        *) stem=$name ext= ;;
+    esac
+    # Never replaces a file there: adds (1), (2)... to the name. It's uploaded under
+    # a temporary name first, and dropped if it didn't all arrive
+    size=$(stat -Lc %s "$file")
+    path=$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" "
+        stem=${stem@Q} ext=${ext@Q} d=\$HOME/Downloads n=0
+        mkdir -p \"\$d\" && tmp=\$(mktemp \"\$d/.sending.XXXXXX\") || exit 1
+        cat >\"\$tmp\"
+        [ \"\$(stat -c %s \"\$tmp\")\" = $size ] || { rm -f \"\$tmp\"; exit 1; }
+        to=\$d/\$stem\$ext
+        while ! ln \"\$tmp\" \"\$to\" 2>/dev/null; do
+            n=\$((n + 1)); [ \$n -lt 1000 ] || { rm -f \"\$tmp\"; exit 1; }
+            to=\"\$d/\$stem (\$n)\$ext\"
+        done
+        rm -f \"\$tmp\"; printf '%s\n' \"\$to\"" <"$file" 2>"$log")
+    error=$(tail -n 1 "$log")
+    [ -n "$path" ] || fail "$file" "${error:-the upload did not finish}"
+    paths+=("$path")
+done
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+if term-copy --desktop "$(printf '%s\n' "${paths[@]}")"; then
+    what="$what
+Path copied, ready to paste in Claude"
+fi
+notify document-send "Sent to Main Framework" "$what"

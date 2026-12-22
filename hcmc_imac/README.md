@@ -149,6 +149,7 @@ In tmux, hold Shift while dragging to use the terminal's own selection. Prefix t
 Jump and Termius don't pass files on, so these use Tailscale (Taildrop):
 
 - **iMac to iPad:** right-click a file, then **Send To → iPad**. Or run `send-to-ipad FILE...`.
+- **iMac to Main Framework:** right-click a file, then **Send To → Main Framework**. Or run `send-to-main-framework FILE...`. It goes to `~/Downloads` there over SSH, and its path is copied. SSH can't paste pictures, so paste the path into Claude Code there instead.
 - **iPad to iMac:** in Files, tap **Share → Tailscale**, then the iMac. It's saved in `~/Downloads`, with a notification saying which device sent it. `receive-files` does this, and starts at login.
 
 ### Set up
