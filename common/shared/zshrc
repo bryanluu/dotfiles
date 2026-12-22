@@ -25,3 +25,9 @@ alias mkdir="mkdir -pv"
 if [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
+
+# Put the command that ask suggests on the prompt, to check and run with Return
+ask() {
+  local suggestion
+  suggestion=$(command ask "$@") && print -rz -- "$suggestion"
+}

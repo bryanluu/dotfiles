@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Suggest a shell command, using a small AI model on this computer.
+# Usage: ask "find files over 1 GB"
+#
+# It only prints the command. In zsh, it goes on your prompt instead, to check and
+# run with Return (see common/shared/zshrc).
+set -euo pipefail
+# shellcheck source=/dev/null
+. ~/.dotfiles/lib/local-ai.sh
+
+[ $# -gt 0 ] || { echo 'usage: ask "what you want to do"' >&2; exit 2; }
+reply=$(local_ai ask.md "System: $(system_name)" "$*")
+# One line only, with no code fence or control characters
+command=$(printf '%s\n' "$reply" | grep -v '^```' | sed '/^[[:space:]]*$/d' | head -n 1 | tr -d '\000-\037\177' | sed 's/^`\(.*\)`$/\1/')
+case $command in
+  '') echo "No answer. Try asking in another way." >&2; exit 1 ;;
+  '#'*) echo "${command#\#}" | sed 's/^ *//' >&2; exit 1 ;;
+esac
+
+# Don't rely on the model to notice. This catches common cases, not every one
+risky='(^|[ ;|&(])(rm|rmdir|dd|mkfs[^ ]*|shred|truncate|kill|pkill|killall|sudo|chmod|chown|mv|reboot|shutdown)( |$)'
+risky="$risky|-delete|-exec(dir)? +(rm|mv)|xargs.* (rm|mv|kill)|(^|[^>0-9&])>[^>&]|sed +(-[a-zA-Z]* +)*-[a-zA-Z]*i|--force|push +(.* )?-f|reset +--hard|clean +-|checkout +(--|\.)|(curl|wget).*\| *(ba|z)?sh"
+if printf '%s' "$command" | grep -qE -e "$risky"; then
+  echo "Careful: this can change or delete things. Check it before you run it." >&2
+fi
+printf '%s\n' "$command"

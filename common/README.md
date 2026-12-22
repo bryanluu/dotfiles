@@ -45,6 +45,24 @@ Main Framework can reach the other two without a passphrase. From the iMac or Ma
 
 To set up a phone, run `notify --setup iphone` and follow what it says. The topic it makes is like a password. It's kept in `~/.config/dotfiles`, not in this repo.
 
+### Small AI models
+
+These use a small model on this computer, through [Ollama](https://ollama.com). They're free, work offline, and send nothing anywhere. They're for simple jobs, and can be wrong.
+
+- **`ask "find files over 1 GB"`:** puts a command on your prompt. Check it, then press Return to run it. It warns about common commands that change or delete things, but not every one.
+- **`explain 'tar -xzf file.tar.gz'`:** explains a command. Or pipe an error into it: `make 2>&1 | explain`.
+- **`draft-commit`:** drafts a message for your staged changes. `draft-commit | git commit -e -F -` opens it in your editor.
+
+To set it up on the MacBook:
+
+```bash
+cd ~/.dotfiles && ./install.sh --extras   # offers Ollama, among others
+brew services start ollama
+ollama pull gemma4:12b                    # about 8 GB
+```
+
+`DOTFILES_MODEL` chooses another model. The instructions they follow are in `shared/local-ai/`. The iMac is too old for these.
+
 ## Claude Code
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
