@@ -148,17 +148,17 @@ In tmux, hold Shift while dragging to use the terminal's own selection. Prefix t
 
 Jump and Termius don't pass files on, so these use Tailscale (Taildrop):
 
-- **iMac to iPad:** right-click a file, then **Send to iPad**. Or run `send-to-ipad FILE...`.
-- **iPad to iMac:** in Files, tap **Share → Tailscale**, then the iMac. It's saved in `~/Downloads`, with a notification. `receive-files` does this, and starts at login.
+- **iMac to iPad:** right-click a file, then **Send To → iPad**. Or run `send-to-ipad FILE...`.
+- **iPad to iMac:** in Files, tap **Share → Tailscale**, then the iMac. It's saved in `~/Downloads`, with a notification saying which device sent it. `receive-files` does this, and starts at login.
 
 ### Set up
 
-Turn on Taildrop in the Tailscale admin console, link the files with Stow as above, then run:
+Turn on Taildrop in the Tailscale admin console, then run this before linking the files with Stow as above:
 
 ```bash
+mkdir -p ~/.local/share/Thunar/sendto # so Stow links the menu item, not the folder
 sudo apt install xsel
 sudo tailscale set --operator=$USER   # send and receive without sudo
-send-to-ipad --install                # adds the right-click menu item
 ```
 
 The operator setting also lets this account change Tailscale's settings without `sudo`.

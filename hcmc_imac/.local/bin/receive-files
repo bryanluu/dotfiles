@@ -7,12 +7,25 @@ mkdir -p "$inbox" "$HOME/Downloads"
 exec 9>"$inbox.lock"
 flock -n 9 || exit 0 # already running
 
+# Who sent the files that arrived since this time. Only Tailscale's log says, and
+# without file names, so this is blank if it isn't there, or lists them all
+senders() {
+    journalctl -u tailscaled --since "@$1" -o cat --no-pager 2>/dev/null |
+        sed -n 's|.*got put of .* from \([^/ ]*\)/.*|\1|p' | sort -u |
+        while read -r ip; do
+            tailscale status | awk -v ip="$ip" '$1 == ip { print $2 }'
+        done | paste -sd, | sed 's/,/, /g'
+}
+
 while :; do
+    since=$(date +%s)
     # Waits until something arrives
     if ! tailscale file get --wait --conflict=rename "$inbox"; then
         sleep 60
         continue
     fi
+    sleep 1 # for the log to catch up
+    from=$(senders "$since")
     for file in "$inbox"/*; do
         [ -f "$file" ] || continue
         name=$(basename "$file")
@@ -27,7 +40,7 @@ while :; do
         done
         mv -n "$file" "$to" || continue
         text=$(basename "$to" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
-        notify-send -a "Received file" -t 8000 -i folder-download "File received" "$text
+        notify-send -a "Received file" -t 8000 -i folder-download "File received${from:+ from $from}" "$text
 in ~/Downloads"
     done
 done
