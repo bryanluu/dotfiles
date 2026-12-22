@@ -138,6 +138,7 @@ Share text and files with the iPad, through Jump Desktop or Termius.
 ### Text
 
 - **Copy in tmux:** drag, or press `v` then `y` in copy mode. It reaches both the desktop clipboard, which Jump shares, and the terminal you're connected from, such as Termius.
+- **Copy over SSH:** connect from inside tmux here, and text copied in tmux on the other computer, or with `term-copy` on Main Framework, reaches this desktop too.
 - **Copy from a command:** `echo hello | term-copy` or `term-copy "hello"`.
 - **Copy in an app or terminal window:** as usual. Jump shares the desktop clipboard both ways.
 - **Paste from the iPad:** in Jump, Control+V, or Control+Shift+V in the terminal. In Termius, use its own paste.
