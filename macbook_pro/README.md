@@ -29,7 +29,7 @@ exec zsh
 
 ## GitHub SSH Key
 
-In windows opened on the MacBook, the macOS Keychain keeps the key's passphrase, so it's only asked for once. Over SSH the Keychain is locked, so `.zshrc` connects to the Mac's own SSH agent instead. If the key isn't loaded there yet, it's asked for once, then kept for every session until the next restart.
+In windows opened on the MacBook, the macOS Keychain keeps the key's passphrase, so it's only asked for once. Over SSH the Keychain is locked, so `.zshrc` connects to the Mac's own SSH agent instead. If the key isn't loaded there yet, it's asked for once, then kept for every session until the next restart. After a restart, someone has to log in at the MacBook before that agent is available.
 
 `~/.ssh/config` isn't in this repo, as it also lists private servers. It needs this section:
 
