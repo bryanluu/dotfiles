@@ -1,0 +1,54 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push replaces the checks still running for the same pull request
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read # it can't change anything in the repo
+
+jobs:
+  scripts:
+    name: Script errors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -qq zsh tmux
+      - run: tests/check-scripts.sh
+
+  secrets:
+    name: Leaked secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # a secret removed in a later commit is still public
+      - run: tests/check-secrets.sh
+
+  install:
+    name: Install on ${{ matrix.machine }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { machine: hcmc_imac, os: ubuntu-24.04 } # what the iMac's Linux Mint 22 is based on
+          - { machine: macbook_pro, os: macos-latest }
+    steps:
+      - uses: actions/checkout@v5
+      - run: tests/check-install.sh ${{ matrix.machine }}
+
+  install-fedora:
+    name: Install on main_framework
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - run: dnf install -qy git sudo hostname perl-interpreter findutils
+      - uses: actions/checkout@v5
+      - run: tests/check-install.sh main_framework

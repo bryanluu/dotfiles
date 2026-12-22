@@ -58,3 +58,13 @@ stow -v -t ~ common macbook_pro
 ```
 
 If Stow says a file is in the way, move it first.
+
+## Checks
+
+GitHub runs `tests/` on every pull request, to catch problems before they reach a machine:
+
+- **Script errors:** `shellcheck` on every script, and whether zsh, Git and tmux accept their settings.
+- **Leaked secrets:** private keys, tokens and private notes, in every commit. It's a simple net, so still look before you commit.
+- **Install:** runs `install.sh` on a fresh Ubuntu, Fedora and macOS machine, including the programs, then checks the links and starts a shell.
+
+The first two also run here: `tests/check-scripts.sh` (needs `shellcheck`) and `tests/check-secrets.sh`.
