@@ -162,3 +162,33 @@ sudo tailscale set --operator=$USER   # send and receive without sudo
 ```
 
 The operator setting also lets this account change Tailscale's settings without `sudo`.
+
+## Browser
+
+Brave is the default browser: in a quick test it loaded Notion faster than Firefox and used less memory when idle. Install it with the [official steps](https://brave.com/linux/), then:
+
+```bash
+xdg-settings set default-web-browser brave-browser.desktop
+xdg-mime default brave-browser.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
+```
+
+### Control it from the terminal
+
+[`agent-browser`](https://github.com/vercel-labs/agent-browser) drives Brave from the terminal, or over SSH:
+
+```bash
+agent-browser open https://example.com
+agent-browser snapshot -i            # list the links and buttons, as @e1, @e2...
+agent-browser click @e1
+agent-browser screenshot page.png
+agent-browser close
+```
+
+The window is hidden unless you add `--headed` to `open`. It has its own profile in `~/.local/share/agent-browser/brave`, set in `.agent-browser/config.json`, so it can't use the logins in your normal Brave. Anything you sign in to there stays signed in.
+
+To install it, download `agent-browser-linux-x64` from its [releases](https://github.com/vercel-labs/agent-browser/releases), check it against the checksum listed there, and save it as `~/.local/bin/agent-browser`:
+
+```bash
+install -m 755 agent-browser-linux-x64 ~/.local/bin/agent-browser
+mkdir -p ~/.agent-browser ~/.local/share/agent-browser   # before linking with Stow
+```
