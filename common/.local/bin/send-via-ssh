@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Send files to another computer over SSH, show a notification and copy their paths
+# there. They go in a folder named after this one, such as ~/Downloads/HCMC-iMac.
+# For devices without SSH, see send-via-taildrop.
+# Usage: send-via-ssh HOST FILE...
+#        or on the iMac, right-click a file, then Send To > Main Framework
+#
+# It can't ask for a password or passphrase, so the key has to work without one, or
+# be loaded with ssh-add first.
+
+[ $# -gt 1 ] || { echo "usage: send-via-ssh HOST FILE..." >&2; exit 2; }
+host=$1
+from=$(hostname | cut -d. -f1)
+shift
+# me@main-framework is shown as Main Framework
+device=$(printf %s "${host#*@}" | tr - ' ' |
+    awk '{ for (i = 1; i <= NF; i++) $i = toupper(substr($i, 1, 1)) substr($i, 2); print }')
+
+# Quote for any shell at the other end
+quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
+fail() { # file, reason
+    printf '%s: %s\n' "$1" "$2" >&2
+    notify here --icon dialog-error --title "Couldn't send to $device" "$(basename "$1"): $2"
+    exit 1
+}
+
+# Runs at the other end, with the file on standard input. Never replaces a file
+# there: adds (1), (2)... to the name. It's saved under a temporary name first, and
+# dropped if it didn't all arrive
+receive='
+stem=$1 ext=$2 size=$4 d=$HOME/Downloads/$3 n=0
+mkdir -p "$d" && tmp=$(mktemp "$d/.sending.XXXXXX") || exit 1
+cat >"$tmp"
+[ $(wc -c <"$tmp") -eq "$size" ] || { rm -f "$tmp"; exit 1; }
+to=$d/$stem$ext
+while ! ln "$tmp" "$to" 2>/dev/null; do
+    n=$((n + 1)); [ $n -lt 1000 ] || { rm -f "$tmp"; exit 1; }
+    to="$d/$stem ($n)$ext"
+done
+rm -f "$tmp"; printf "%s\n" "$to"'
+
+log=$(mktemp) || exit 1
+trap 'rm -f "$log"' EXIT
+paths=''
+for file in "$@"; do
+    [ -f "$file" ] || fail "$file" "not a file"
+    name=$(basename "$file")
+    case $name in
+        ?*.*) stem=${name%.*} ext=.${name##*.} ;;
+        *) stem=$name ext= ;;
+    esac
+    size=$(($(wc -c <"$file")))
+    path=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -- "$host" \
+        "sh -c $(quote "$receive") receive $(quote "$stem") $(quote "$ext") $(quote "$from") $size" <"$file" 2>"$log")
+    error=$(tail -n 1 "$log")
+    [ -n "$path" ] || fail "$file" "${error:-the upload did not finish}"
+    paths="$paths$path
+"
+done
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+if term-copy --desktop "${paths%?}"; then
+    what="$what
+Path copied"
+fi
+notify here --icon document-send --title "Sent to $device" "$what"
