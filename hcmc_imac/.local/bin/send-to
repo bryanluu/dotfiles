@@ -25,7 +25,7 @@ if error=$(tailscale file cp "$@" "$host:" 2>&1); then
     if [ -n "$downloads" ]; then
         paths=$(for file in "$@"; do echo "$downloads/$(basename "$file")"; done)
         term-copy --desktop "$paths" && what="$what
-Path copied, ready to paste in Claude"
+Path copied"
     fi
     notify document-send "Sent to $device" "$what"
 else

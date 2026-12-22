@@ -49,6 +49,6 @@ done
 if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
 if term-copy --desktop "$(printf '%s\n' "${paths[@]}")"; then
     what="$what
-Path copied, ready to paste in Claude"
+Path copied"
 fi
 notify document-send "Sent to Main Framework" "$what"
