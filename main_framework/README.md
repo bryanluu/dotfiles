@@ -17,6 +17,16 @@ export AGNOSTER_DIR_FG="#000000"
 
 See [Install or update](../README.md#install-or-update).
 
+## Files
+
+- **Send:** in Files, right-click a file, then **Scripts → Send to iPad**, **iMac** or **MacBook Pro**. The menu only shows up while there are scripts in `~/.local/share/nautilus/scripts`.
+- **Receive:** files sent with Tailscale land in `~/Downloads`. They need this once, so Tailscale works without `sudo`: `sudo tailscale set --operator=$USER`.
+- **Text files:** to open them in Neovim, in a WezTerm window, run this once:
+
+  ```bash
+  xdg-mime default nvim-wezterm.desktop text/plain
+  ```
+
 ## Notes
 
 - It starts without a desktop. To connect with Jump Desktop, run `desktop-on` over SSH first. It asks for your password.

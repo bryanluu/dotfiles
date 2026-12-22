@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim in WezTerm
+Comment=Edit text files in Neovim, in a new WezTerm window
+Exec=wezterm start -- nvim %F
+Icon=nvim
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;
