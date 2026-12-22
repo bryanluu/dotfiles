@@ -63,6 +63,14 @@ ollama pull gemma4:12b                    # about 8 GB
 
 `DOTFILES_MODEL` chooses another model. The instructions they follow are in `shared/local-ai/`. The iMac is too old for these.
 
+## Neovim
+
+The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMac gets the links too, but doesn't have Neovim. Each machine's own folder has:
+
+- **`lazy-lock.json` and `lazyvim.json`:** plugin versions and LazyVim extras. Neovim writes these itself, so updating plugins on one machine doesn't affect the other.
+- **`lua/config/machine.lua`:** options for that machine only. A new machine with Neovim needs this file, even if it's empty.
+- **`lua/plugins/`:** plugins for that machine only. To share one, move its file to `common/`.
+
 ## Claude Code
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
