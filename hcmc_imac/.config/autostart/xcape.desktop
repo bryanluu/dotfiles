@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Command key menu
+Comment=Open the Whisker menu when Command is tapped alone
+Exec=xcape -e "Super_L=XF86Launch5;Super_R=XF86Launch5"
+TryExec=xcape
+OnlyShowIn=XFCE;
+Terminal=false

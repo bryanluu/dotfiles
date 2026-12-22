@@ -1,0 +1,86 @@
+#!/bin/sh
+# Set this iMac's keyboard shortcuts in Xfce. Safe to run again.
+# Usage: set-shortcuts          set them all
+#        set-shortcuts --undo   go back to Xfce's defaults for these keys
+#
+# Command is Super, and Option is Alt. With Shift held, Xfce sees # $ % instead
+# of 3 4 5 for commands, so those are named numbersign, dollar and percent.
+
+undo=
+case $1 in
+    '') ;;
+    --undo) undo=1 ;;
+    *) sed -n '2,4s/^# //p' "$0" >&2; exit 2 ;;
+esac
+
+# Commands over SSH don't know about the desktop
+: "${DISPLAY:=:0}" "${DBUS_SESSION_BUS_ADDRESS:=unix:path=/run/user/$(id -u)/bus}"
+export DISPLAY DBUS_SESSION_BUS_ADDRESS
+
+channel=xfce4-keyboard-shortcuts
+failed=0
+
+set_key() { # commands|xfwm4, keys, what it does
+    default=$(xfconf-query -c $channel -p "/$1/default/$2" 2>/dev/null)
+    if [ -z "$undo" ]; then
+        xfconf-query -c $channel -p "/$1/custom/$2" -n -t string -s "$3"
+    elif [ -n "$default" ]; then
+        xfconf-query -c $channel -p "/$1/custom/$2" -n -t string -s "$default"
+    elif xfconf-query -c $channel -p "/$1/custom/$2" >/dev/null 2>&1; then
+        xfconf-query -c $channel -p "/$1/custom/$2" -r
+    fi || { echo "couldn't change $2" >&2; failed=1; }
+}
+run() { set_key commands "$@"; }
+window() { set_key xfwm4 "$@"; }
+
+# Windows, to match Main Framework
+window '<Super>Left' tile_left_key
+window '<Super>Right' tile_right_key
+run '<Super>Up' "wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz"
+# Xfce can't untile a half-screen window directly, but maximizing it first works
+run '<Super>Down' "sh -c 'wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz; wmctrl -r :ACTIVE: -b remove,maximized_vert,maximized_horz'"
+window '<Super>h' hide_window_key
+window '<Super>Tab' cycle_windows_key
+window '<Shift><Super>Tab' cycle_reverse_windows_key
+window '<Super>grave' switch_window_key
+
+# Workspaces
+window '<Alt><Super>Left' left_workspace_key
+window '<Alt><Super>Right' right_workspace_key
+window '<Shift><Alt><Super>Left' move_window_left_workspace_key
+window '<Shift><Alt><Super>Right' move_window_right_workspace_key
+
+# Apps and system
+run '<Super>a' "xfce4-appfinder"
+run '<Super>space' "xfce4-appfinder"
+run '<Super>comma' "xfce4-settings-manager"
+run '<Super>l' "xflock4"
+
+# Screenshots
+run '<Shift><Super>numbersign' "take-screenshot full save"
+run '<Shift><Super>dollar' "take-screenshot area save"
+run '<Shift><Alt>numbersign' "take-screenshot full ask"
+run '<Shift><Alt>dollar' "take-screenshot area ask"
+run '<Primary><Shift><Super>numbersign' "take-screenshot full copy"
+run '<Primary><Shift><Super>dollar' "take-screenshot area copy"
+run '<Shift><Super>percent' "xfce4-screenshooter"
+
+# Command tapped alone opens the Whisker menu. Xfce would also open it whenever
+# Command starts another shortcut, so xcape sends a spare key for a tap instead.
+# It's started at login by ~/.config/autostart/xcape.desktop.
+if [ -n "$undo" ]; then
+    pkill -x -u "$(id -u)" xcape
+    run XF86Launch5 ""
+    run Super_L ""
+elif command -v xcape >/dev/null; then
+    run XF86Launch5 "xfce4-popup-whiskermenu"
+    xfconf-query -c $channel -p "/commands/custom/Super_L" -r 2>/dev/null
+    pgrep -x -u "$(id -u)" xcape >/dev/null ||
+        xcape -e 'Super_L=XF86Launch5;Super_R=XF86Launch5'
+else
+    echo "xcape isn't installed, so Command still opens the menu during other shortcuts." >&2
+    echo "Run 'sudo apt install xcape', then set-shortcuts again." >&2
+    failed=1
+fi
+
+exit $failed
