@@ -171,3 +171,12 @@ export PATH="$PATH:/Users/bluu/.lmstudio/bin"
 export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Over SSH, macOS doesn't say where its SSH agent is, so find it. The key then
+# stays loaded for every session until the next restart.
+if [[ -z $SSH_AUTH_SOCK ]]; then
+  _agent_sock=$(launchctl print "gui/$UID/com.openssh.ssh-agent" 2>/dev/null |
+    sed -n 's/^[[:space:]]*path = \(.*\/Listeners\)$/\1/p' | head -1)
+  [[ -S $_agent_sock ]] && export SSH_AUTH_SOCK=$_agent_sock
+  unset _agent_sock
+fi
