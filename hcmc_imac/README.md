@@ -130,3 +130,35 @@ The panel shows workspaces 1 to 4 next to the menu, with the current one highlig
 1. Right-click the panel, then **Panel → Add New Items → Workspace Switcher**.
 2. In its properties, turn off the miniature view.
 3. Rename the workspaces to 1, 2, 3 and 4 in **Settings → Workspaces**.
+
+## Clipboard and Files
+
+Share text and files with the iPad, through Jump Desktop or Termius.
+
+### Text
+
+- **Copy in tmux:** drag, or press `v` then `y` in copy mode. It reaches both the desktop clipboard, which Jump shares, and the terminal you're connected from, such as Termius.
+- **Copy from a command:** `echo hello | term-copy` or `term-copy "hello"`.
+- **Copy in an app or terminal window:** as usual. Jump shares the desktop clipboard both ways.
+- **Paste from the iPad:** in Jump, Control+V, or Control+Shift+V in the terminal. In Termius, use its own paste.
+
+In tmux, hold Shift while dragging to use the terminal's own selection. Prefix then `P` pastes what was last copied in tmux.
+
+### Files
+
+Jump and Termius don't pass files on, so these use Tailscale (Taildrop):
+
+- **iMac to iPad:** right-click a file, then **Send To → iPad**. Or run `send-to-ipad FILE...`.
+- **iPad to iMac:** in Files, tap **Share → Tailscale**, then the iMac. It's saved in `~/Downloads`, with a notification saying which device sent it. `receive-files` does this, and starts at login.
+
+### Set up
+
+Turn on Taildrop in the Tailscale admin console, then run this before linking the files with Stow as above:
+
+```bash
+mkdir -p ~/.local/share/Thunar/sendto # so Stow links the menu item, not the folder
+sudo apt install xsel
+sudo tailscale set --operator=$USER   # send and receive without sudo
+```
+
+The operator setting also lets this account change Tailscale's settings without `sudo`.

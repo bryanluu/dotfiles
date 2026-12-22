@@ -1,0 +1,21 @@
+#!/bin/sh
+# Send files to the iPad with Tailscale (Taildrop), and show a notification.
+# Usage: send-to-ipad FILE...   or right-click a file, then Send To > iPad
+
+ipad=ipad-pro
+
+[ $# -gt 0 ] || { echo "usage: send-to-ipad FILE..." >&2; exit 2; }
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a "Send to iPad" -t 5000 -i "$1" "$2" "$text"
+}
+
+if error=$(tailscale file cp "$@" "$ipad:" 2>&1); then
+    notify document-send "Sent to iPad" "$what"
+else
+    printf '%s\n' "$error" >&2
+    notify dialog-error "Couldn't send to iPad" "$what: $(printf '%s' "$error" | tail -n 1)"
+    exit 1
+fi

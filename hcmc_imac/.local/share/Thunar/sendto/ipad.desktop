@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=iPad
+Comment=Send the selected files to the iPad with Tailscale
+Icon=tablet
+Exec=send-to-ipad %F
+Terminal=false

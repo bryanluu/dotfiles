@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Receive files
+Comment=Save files sent with Tailscale to Downloads
+Exec=receive-files
+OnlyShowIn=XFCE;
+Terminal=false
