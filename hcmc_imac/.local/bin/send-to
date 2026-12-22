@@ -1,0 +1,35 @@
+#!/bin/sh
+# Send files to the iPad or MacBook with Tailscale (Taildrop), and show a
+# notification. Main Framework has its own script, as that one uses SSH.
+# Usage: send-to ipad|macbook FILE...
+#        or right-click a file, then Send To > iPad or MacBook Pro
+
+downloads=
+case $1 in
+    ipad) host=ipad-pro device=iPad ;;
+    macbook) host=macbook-pro device="MacBook Pro" downloads=/Users/bluu/Downloads ;;
+    *) echo "usage: send-to ipad|macbook FILE..." >&2; exit 2 ;;
+esac
+shift
+[ $# -gt 0 ] || { echo "usage: send-to ipad|macbook FILE..." >&2; exit 2; }
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a "Send to $device" -t 5000 -i "$1" "$2" "$text"
+}
+
+if error=$(tailscale file cp "$@" "$host:" 2>&1); then
+    # Copy where it should be there, to paste into Claude Code. Tailscale doesn't
+    # say, so this is wrong if the name was taken and the file got another one
+    if [ -n "$downloads" ]; then
+        paths=$(for file in "$@"; do echo "$downloads/$(basename "$file")"; done)
+        term-copy --desktop "$paths" && what="$what
+Path copied, ready to paste in Claude"
+    fi
+    notify document-send "Sent to $device" "$what"
+else
+    printf '%s\n' "$error" >&2
+    notify dialog-error "Couldn't send to $device" "$what: $(printf '%s' "$error" | tail -n 1)"
+    exit 1
+fi

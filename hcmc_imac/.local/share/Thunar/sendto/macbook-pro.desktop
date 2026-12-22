@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=MacBook Pro
+Comment=Send the selected files to the MacBook Pro with Tailscale
+Icon=computer
+Exec=send-to macbook %F
+Terminal=false
