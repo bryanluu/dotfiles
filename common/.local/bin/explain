@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Explain a command or an error, using a small AI model on this computer.
+# Usage: explain 'tar -xzf file.tar.gz'
+#        make 2>&1 | explain            the end of what you pipe in
+set -euo pipefail
+# shellcheck source=/dev/null
+. ~/.dotfiles/lib/local-ai.sh
+
+if [ $# -gt 0 ]; then text=$*
+elif [ ! -t 0 ]; then text=$(tail -c 12000) # errors are usually at the end
+else echo "usage: explain 'COMMAND', or pipe an error into it" >&2; exit 2; fi
+[ -n "$text" ] || { echo "Nothing to explain." >&2; exit 1; }
+local_ai explain.md "System: $(system_name)" "$text"

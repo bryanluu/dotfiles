@@ -63,7 +63,8 @@ asdf|asdf"
   bigger='nvim|neovim
 rg|ripgrep
 fd|fd
-ollama|ollama'
+ollama|ollama
+jq|jq'
 elif has dnf; then
   manager=dnf
   necessary="$necessary
@@ -74,7 +75,8 @@ wl-copy|wl-clipboard
 rg|ripgrep
 fd|fd-find
 fzf|fzf
-ollama|ollama'
+ollama|ollama
+jq|jq'
 elif has apt-get; then
   manager=apt
   necessary="$necessary
