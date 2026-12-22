@@ -1,0 +1,56 @@
+# Ignored in every repo, on every machine (core.excludesfile)
+
+# Private notes, passwords and keys
+*.private.*
+.env
+.env.local
+.envrc
+
+# Scratch files, such as screenshots and mockups
+tmp/
+scratch/
+
+# Tools and editors
+.tool-versions
+.vscode/
+.idea/
+*.swp
+*~
+__pycache__/
+
+# Claude
+CLAUDE.md
+**/.claude/settings.local.json
+
+# Clojure
+.cpcache/
+.clj-kondo/
+.lsp/
+.nrepl-port
+.calva/
+.rebel_readline_history
+.portal/
+
+# Redis
+dump.rdb
+
+# Windows
+Thumbs.db
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
