@@ -1,25 +1,34 @@
 #!/bin/sh
 # Copy text to the clipboard, wherever you're connected from.
 # Usage: echo hello | term-copy     or: term-copy "hello"
-#        term-copy --desktop        only the iMac's desktop clipboard (for tmux)
+#        term-copy --desktop        only this computer's own clipboard (for tmux)
 #
-#   In a desktop terminal: the desktop clipboard, which Jump shares
+#   In a desktop terminal: the desktop clipboard
 #   Over SSH, as in Termius: OSC 52, which sets the clipboard at the other end
-#   In tmux: both, as a session can be open in Jump and Termius at once
+#   In tmux: both, as a session can be open in several places at once
 
 only=
 if [ "$1" = --desktop ]; then only=1; shift; fi
 
-# Kept as base64, so line breaks at the end survive
+# Kept as base64, so line breaks at the end survive. macOS has no base64 -w0
 if [ $# -gt 0 ]; then
-    data=$(printf '%s' "$*" | base64 -w0)
+    data=$(printf '%s' "$*" | base64 | tr -d '\n')
 else
-    data=$(base64 -w0)
+    data=$(base64 | tr -d '\n')
 fi
 
-desktop() {
-    [ -n "$DISPLAY" ] || [ -S /tmp/.X11-unix/X0 ] || return 0 # nobody logged in
-    printf '%s' "$data" | base64 -d | DISPLAY=${DISPLAY:-:0} xsel --clipboard --input
+desktop() { # does nothing if there's no desktop to copy to
+    if [ "$(uname)" = Darwin ]; then
+        set -- pbcopy
+    elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null; then
+        set -- wl-copy
+    elif { [ -n "$DISPLAY" ] || [ -S /tmp/.X11-unix/X0 ]; } && command -v xsel >/dev/null; then
+        export DISPLAY="${DISPLAY:-:0}"
+        set -- xsel --clipboard --input
+    else
+        return 0
+    fi
+    printf '%s' "$data" | base64 -d | "$@"
 }
 terminal() { # straight to the terminal, so it works inside pipes and $(...)
     if ! { : >/dev/tty; } 2>/dev/null; then
