@@ -62,6 +62,9 @@ set hlsearch
 " Set the commands to save in history default number is 20.
 set history=1000
 
-" Set to use clipboard for all yanks
-set clipboard=unnamedplus
-
+" Use the system clipboard for all yanks. macOS calls it something else
+if has('mac') || has('macunix')
+  set clipboard=unnamed
+else
+  set clipboard=unnamedplus
+endif

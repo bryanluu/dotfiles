@@ -1,0 +1,21 @@
+# Git settings for every machine. Each machine's own .gitconfig includes this
+# file, then adds what only applies there, such as the editor.
+[user]
+	name = Bryan Luu
+	email = loc.bryan.luu@gmail.com
+[init]
+	defaultBranch = main
+[color]
+	ui = auto
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
+	unstage = reset HEAD --
+	last = log -1 HEAD
+	undo = reset --mixed HEAD~1
+	publish = push --set-upstream origin HEAD
+	shove = push -f
+[core]
+	excludesfile = ~/.dotfiles/common/shared/gitignore

@@ -1,0 +1,27 @@
+# Common
+
+Settings and commands shared by the MacBook Pro, Main Framework and the iMac. Link it together with the machine's own folder, as in the [main README](../README.md).
+
+## How it fits together
+
+There are two kinds of file here:
+
+- **Linked into the home folder by Stow**, because they're the same everywhere: `.vimrc` and the commands in `.local/bin`.
+- **Loaded by path**, in `shared/`. Each machine's own `.zshrc`, `.tmux.conf` and `.gitconfig` loads the shared file first, then adds its own colours, paths and extras. This needs the repo at `~/.dotfiles`.
+
+| Shared file | Loaded by |
+|---|---|
+| `shared/zshrc` | `.zshrc`, after its colours and `plugins` |
+| `shared/tmux.conf` | `.tmux.conf` |
+| `shared/gitconfig` | `.gitconfig` |
+| `shared/gitignore` | `shared/gitconfig`, as the ignore list for every repo |
+
+To change something on every machine, edit it here. To change it on one, edit that machine's file: whatever comes after the shared file wins.
+
+## Commands
+
+- **`term-copy`:** copies text to the clipboard, wherever you're connected from. `echo hello | term-copy` or `term-copy "hello"`.
+
+## Keep it private
+
+This repo is public. Name private notes `something.private.md`, and Git and Stow both skip them.

@@ -1,0 +1,15 @@
+# This repo is public. Keep private notes and passwords out of it.
+*.private.*
+imac.md
+.env
+.env.local
+
+# Scratch files and leftovers
+tmp/
+.DS_Store
+*.swp
+*~
+
+# The shared ignore list (common/shared/gitignore) skips CLAUDE.md in every
+# repo, but here it's a file we want to keep
+!CLAUDE.md
