@@ -139,9 +139,11 @@ Wired to run once per boot via `tpm-boot-check.service`
 #!/bin/bash
 STATE_DIR="/var/lib/fwupd-fde-warn"
 STATE_FILE="$STATE_DIR/last-notified"
-UPDATES=$(fwupdmgr get-updates 2>&1)
+# Only the devices that have an update. The plain text also names the ones that
+# are up to date, which set off false alerts
+UPDATES=$(fwupdmgr get-updates --json 2>/dev/null | grep '"Name"')
 
-if echo "$UPDATES" | grep -qiE "system firmware|dbx|bios"; then
+if echo "$UPDATES" | grep -qiE 'system firmware|bios|dbx|kek|uefi ca|"db"'; then
   CURRENT_HASH=$(echo "$UPDATES" | sha256sum | cut -d' ' -f1)
   mkdir -p "$STATE_DIR"
   LAST_HASH=""
@@ -157,10 +159,10 @@ else
 fi
 ```
 
-Intentionally broad matching (`system firmware|dbx|bios`) rather than
+Intentionally broad matching on device names rather than
 trying to parse fwupd's exact FDE-impact flag — prefers occasional
 unnecessary alerts over missing a real one. State file is cleared once
-`fwupdmgr get-updates` reports nothing pending, so a future unrelated
+no matching update is pending, so a future unrelated
 update always triggers a fresh alert.
 
 ### Reinstall checklist
