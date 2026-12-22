@@ -45,5 +45,7 @@ load-nvmrc() {
     nvm use default
   fi
 }
-add-zsh-hook chpwd load-nvmrc
-load-nvmrc
+if (( $+functions[nvm] )); then
+  add-zsh-hook chpwd load-nvmrc
+  load-nvmrc
+fi
