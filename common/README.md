@@ -11,7 +11,8 @@ There are two kinds of file here:
 
 | Shared file | Loaded by |
 |---|---|
-| `shared/zshrc` | `.zshrc`, after its colours and `plugins` |
+| `shared/zshrc` | `.zshrc`, after its colours and any `plugins` of its own |
+| `shared/nvm.zsh` | `.zshrc` on the MacBook and Main Framework, for Node versions |
 | `shared/tmux.conf` | `.tmux.conf` |
 | `shared/gitconfig` | `.gitconfig` |
 | `shared/gitignore` | `shared/gitconfig`, as the ignore list for every repo |
@@ -63,11 +64,18 @@ ollama pull gemma4:12b                    # about 8 GB
 
 `DOTFILES_MODEL` chooses another model. The instructions they follow are in `shared/local-ai/`. The iMac is too old for these.
 
-## tmux colours
+## tmux inside tmux
 
 Each machine's status bar shows its name, in the colours of its zsh prompt, so you can tell which is which with tmux inside tmux. They're set at the end of its `.tmux.conf`; if you change them, change the `AGNOSTER_` colours in its `.zshrc` too.
 
 ![The bar on each machine, and the iMac's tmux with Main Framework's inside it](../docs/tmux-bars.png)
+
+Two ways to control the inner one:
+
+- **Control+]** sends every key to it, until you press it again. The outer bar turns grey meanwhile. Good for working inside it for a while.
+- **Control+Space twice** sends it one shortcut.
+
+Vim uses Control+] to follow help links. In tmux, press Control+Space first to send it. Settings: the end of `shared/tmux.conf`.
 
 ## Neovim
 
