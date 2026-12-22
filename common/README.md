@@ -36,6 +36,15 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 
 Main Framework can reach the other two without a passphrase. From the iMac or MacBook, run `ssh-add` first.
 
+### `notify` and sending files
+
+- **`notify macbook-pro "Backup finished"`:** shows a notification on another computer, by its Tailscale name. It goes over SSH, so nobody has to be waiting for it, but someone must be logged in there. Anyone using the iMac can see its notifications.
+- **`notify iphone "Done"`:** the same on a phone or tablet, through the [ntfy](https://ntfy.sh) app. These pass through a public service, so don't put anything private in them. Handy after a long command: `make; notify iphone "Done"`.
+- **`send-via-ssh main-framework FILE...`:** sends files to `~/Downloads/` on another computer, in a folder named after this one, and copies their paths here.
+- **`send-via-taildrop ipad FILE...`:** sends files to a device without SSH: `ipad`, `iphone`, or a Mac.
+
+To set up a phone, run `notify --setup iphone` and follow what it says. The topic it makes is like a password. It's kept in `~/.config/dotfiles`, not in this repo.
+
 ## Claude Code
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
