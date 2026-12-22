@@ -84,8 +84,7 @@ Window keys match Main Framework, and screenshot keys match macOS. Command acts 
 - **Command+Tab:** switch apps
 - **Option+Tab:** switch windows (add Shift to go backwards)
 - **Command+`:** switch windows of the same app
-- **Command+Option+Left / Right:** change workspace (add Shift to take the window along)
-- **Control+Option+Left / Right:** change workspace too, as before
+- **Control+Option+Left / Right:** change workspace (add Shift to take the window along)
 - **Command+A or Space:** search all apps
 - **Command+, (comma):** Settings Manager
 - **Command+L:** lock the screen

@@ -63,12 +63,10 @@ window '<Alt><Shift>Tab' cycle_reverse_windows_key
 window '<Super>grave' switch_window_key
 
 # Workspaces
-window '<Alt><Super>Left' prev_workspace_key
-window '<Alt><Super>Right' next_workspace_key
 window '<Primary><Alt>Left' left_workspace_key
 window '<Primary><Alt>Right' right_workspace_key
-window '<Shift><Alt><Super>Left' move_window_left_workspace_key
-window '<Shift><Alt><Super>Right' move_window_right_workspace_key
+window '<Primary><Shift><Alt>Left' move_window_left_workspace_key
+window '<Primary><Shift><Alt>Right' move_window_right_workspace_key
 
 # Apps and system
 run '<Super>a' "xfce4-appfinder"
