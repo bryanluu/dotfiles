@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Suggest a shell command, using a small AI model on this computer.
+# Suggest a shell command, using a small AI model on one of my computers.
 # Usage: ask "find files over 1 GB"
 #
 # It only prints the command. In zsh, it goes on your prompt instead, to check and

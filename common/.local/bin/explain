@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Explain a command or an error, using a small AI model on this computer.
+# Explain a command or an error, using a small AI model on one of my computers.
 # Usage: explain 'tar -xzf file.tar.gz'
 #        make 2>&1 | explain            the end of what you pipe in
 set -euo pipefail
