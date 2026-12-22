@@ -1,0 +1,54 @@
+#!/bin/sh
+# Send files to the iPad with Tailscale (Taildrop), and show a notification.
+# Usage: send-to-ipad FILE...
+#        send-to-ipad --install   add it to the file manager's right-click menu
+
+ipad=ipad-pro
+
+if [ "$1" = --install ]; then
+    exec python3 - "$HOME/.config/Thunar/uca.xml" <<'PY'
+import os, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+if "send-to-ipad" in text:
+    sys.exit("Already in the menu.")
+action = """<action>
+	<icon>send-to</icon>
+	<name>Send to iPad</name>
+	<submenu></submenu>
+	<unique-id>send-to-ipad-1</unique-id>
+	<command>send-to-ipad %F</command>
+	<description>Send the selected files to the iPad with Tailscale</description>
+	<range></range>
+	<patterns>*</patterns>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+</actions>"""
+if text.count("</actions>") != 1:
+    sys.exit("Unexpected menu file: " + path)
+with open(path + ".new", "w", encoding="utf-8") as f:
+    f.write(text.replace("</actions>", action))
+os.chmod(path + ".new", 0o600)
+os.replace(path + ".new", path)
+print("Added. Close all file manager windows if it doesn't show up.")
+PY
+fi
+[ $# -gt 0 ] || { echo "usage: send-to-ipad FILE..." >&2; exit 2; }
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a "Send to iPad" -t 5000 -i "$1" "$2" "$text"
+}
+
+if error=$(tailscale file cp "$@" "$ipad:" 2>&1); then
+    notify document-send "Sent to iPad" "$what"
+else
+    printf '%s\n' "$error" >&2
+    notify dialog-error "Couldn't send to iPad" "$what: $(printf '%s' "$error" | tail -n 1)"
+    exit 1
+fi

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Save files sent with Tailscale (Taildrop) to ~/Downloads, and show a
+# notification. Started at login by ~/.config/autostart/receive-files.desktop.
+
+inbox=$HOME/.cache/receive-files
+mkdir -p "$inbox" "$HOME/Downloads"
+exec 9>"$inbox.lock"
+flock -n 9 || exit 0 # already running
+
+while :; do
+    # Waits until something arrives
+    if ! tailscale file get --wait --conflict=rename "$inbox"; then
+        sleep 60
+        continue
+    fi
+    for file in "$inbox"/*; do
+        [ -f "$file" ] || continue
+        name=$(basename "$file")
+        case $name in
+            ?*.*) stem=${name%.*} ext=.${name##*.} ;;
+            *) stem=$name ext= ;;
+        esac
+        to=$HOME/Downloads/$name n=1
+        while [ -e "$to" ]; do
+            to="$HOME/Downloads/$stem ($n)$ext"
+            n=$((n + 1))
+        done
+        mv -n "$file" "$to" || continue
+        text=$(basename "$to" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+        notify-send -a "Received file" -t 8000 -i folder-download "File received" "$text
+in ~/Downloads"
+    done
+done

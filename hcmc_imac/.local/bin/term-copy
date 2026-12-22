@@ -1,0 +1,45 @@
+#!/bin/sh
+# Copy text to the clipboard, wherever you're connected from.
+# Usage: echo hello | term-copy     or: term-copy "hello"
+#        term-copy --desktop        only the iMac's desktop clipboard (for tmux)
+#
+#   In a desktop terminal: the desktop clipboard, which Jump shares
+#   Over SSH, as in Termius: OSC 52, which sets the clipboard at the other end
+#   In tmux: both, as a session can be open in Jump and Termius at once
+
+only=
+if [ "$1" = --desktop ]; then only=1; shift; fi
+
+# Kept as base64, so line breaks at the end survive
+if [ $# -gt 0 ]; then
+    data=$(printf '%s' "$*" | base64 -w0)
+else
+    data=$(base64 -w0)
+fi
+
+desktop() {
+    [ -n "$DISPLAY" ] || [ -S /tmp/.X11-unix/X0 ] || return 0 # nobody logged in
+    printf '%s' "$data" | base64 -d | DISPLAY=${DISPLAY:-:0} xsel --clipboard --input
+}
+terminal() { # straight to the terminal, so it works inside pipes and $(...)
+    if ! { : >/dev/tty; } 2>/dev/null; then
+        echo "term-copy: no terminal to send the text to" >&2
+        return 1
+    fi
+    if [ -n "$TMUX" ]; then # wrapped, so tmux passes it on
+        printf '\033Ptmux;\033\033]52;c;%s\007\033\\' "$data" >/dev/tty
+    else
+        printf '\033]52;c;%s\007' "$data" >/dev/tty
+    fi
+}
+
+if [ -n "$only" ]; then
+    desktop
+elif [ -n "$TMUX" ]; then
+    terminal; sent=$?
+    desktop && exit $sent
+elif [ -n "$SSH_CONNECTION" ]; then
+    terminal
+else
+    desktop
+fi
