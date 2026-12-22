@@ -5,6 +5,7 @@
 #   dotfiles update           bring this machine up to date with GitHub
 #   dotfiles sync             show what updating every machine would do
 #   dotfiles sync --apply     update every machine that's ready
+#   dotfiles health           disk space, services, updates and backups
 #   dotfiles each 'COMMAND'   run a command on every machine that's online
 #
 # The other machines are reached over SSH, by their Tailscale names.
@@ -108,6 +109,9 @@ case $command in
     on_every_machine "$tmp/script" "$mode" || code=$?
     [ "$mode" = apply ] || echo "Nothing was changed. To update the machines that are ready: dotfiles sync --apply"
     exit $code ;;
+  health)
+    cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
+    on_every_machine "$tmp/script" ;;
   each)
     [ $# -gt 0 ] || { echo "usage: dotfiles each 'COMMAND'" >&2; exit 2; }
     # Over SSH, my own commands and Homebrew's aren't on the PATH
