@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Look after the dotfiles on every machine, from any of them.
+#
+#   dotfiles status           each machine's branch, changes and broken links
+#   dotfiles each 'COMMAND'   run a command on every machine that's online
+#
+# The other machines are reached over SSH, by their Tailscale names.
+set -euo pipefail
+
+repo=$(cd ~/.dotfiles && pwd -P)
+# shellcheck source=../../../lib/machines.sh
+. "$repo/lib/machines.sh"
+me=$(this_machine)
+github=https://github.com/bryanluu/dotfiles.git
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+if [ -t 1 ]; then bold=$(printf '\033[1m') plain=$(printf '\033[0m'); else bold='' plain=''; fi
+
+usage() { sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+
+# Run a script (on standard input) on one machine, with arguments
+run_on() { # machine arguments...
+  local machine=$1 host words='' arg
+  shift
+  if [ "$machine" = "$me" ]; then bash -s -- "$@"; return; fi
+  host=$(printf %s "$machine" | tr _ -)
+  for arg in "$@"; do words="$words $(printf %q "$arg")"; done
+  ssh -o BatchMode=yes -o ConnectTimeout=8 "$host" "bash -s --$words"
+}
+
+# Turn SSH's errors into something useful
+explain_ssh_error() { # file with the errors
+  case $(cat "$1") in
+    *"Permission denied"*) echo "  couldn't log in. If this computer's key has a passphrase, run ssh-add first" ;;
+    *"Host key verification"*) echo "  never connected from here before. Run ssh to it once, by hand" ;;
+    *"timed out"*|*"No route"*|*"Could not resolve"*|*refused*) echo "  offline or asleep" ;;
+    *) sed 's/^/  /' "$1" ;;
+  esac
+}
+
+# Run the same script on every machine at once, then show the results in order
+on_every_machine() { # script-file arguments...
+  local script=$1 machine code failed=0
+  shift
+  for machine in $(all_machines "$repo"); do
+    {
+      code=0
+      run_on "$machine" "$@" < "$script" > "$tmp/$machine.out" 2> "$tmp/$machine.err" || code=$?
+      echo "$code" > "$tmp/$machine.code"
+    } &
+  done
+  wait
+  for machine in $(all_machines "$repo"); do
+    code=$(cat "$tmp/$machine.code")
+    printf '%s%s%s%s\n' "$bold" "$(printf %s "$machine" | tr _ -)" "$plain" \
+      "$([ "$machine" = "$me" ] && echo ' (this machine)')"
+    cat "$tmp/$machine.out"
+    # SSH itself fails with 255. Anything else is from the command that was run
+    if [ "$code" = 255 ] && [ "$machine" != "$me" ]; then explain_ssh_error "$tmp/$machine.err"
+    else sed 's/^/  /' "$tmp/$machine.err"; fi
+    [ "$code" = 0 ] || failed=1
+    echo
+  done
+  return $failed
+}
+
+# Read over HTTPS, as that never needs a key. Gives nothing if GitHub is out of reach
+latest_main() {
+  GIT_TERMINAL_PROMPT=0 git ls-remote "$github" refs/heads/main 2>/dev/null | cut -f1 || true
+}
+
+command=${1:-}
+[ $# -gt 0 ] && shift
+case $command in
+  status)
+    cat "$repo/lib/links.sh" "$repo/lib/status.sh" > "$tmp/script"
+    on_every_machine "$tmp/script" "$(latest_main)" ;;
+  each)
+    [ $# -gt 0 ] || { echo "usage: dotfiles each 'COMMAND'" >&2; exit 2; }
+    # Over SSH, my own commands and Homebrew's aren't on the PATH
+    cat > "$tmp/script" <<'SCRIPT'
+PATH=$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin
+eval "$1" < /dev/null 2>&1 | sed 's/^/  /'
+exit "${PIPESTATUS[0]}"
+SCRIPT
+    on_every_machine "$tmp/script" "$*" ;;
+  ''|-h|--help|help) usage ;;
+  *) echo "dotfiles: unknown command: $command" >&2; usage >&2; exit 2 ;;
+esac
