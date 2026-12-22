@@ -1,3 +1,9 @@
-# Ignore for Mac OSX
+# Files Stow must never link into the home folder. A folder without this file
+# gets Stow's own list, which also skips .gitignore. Each line is a pattern: with
+# a slash it's matched against the whole path, without one against the file name.
+\.git
 \.DS_Store
 README\.md
+.+~
+\..*\.sw[op]
+.*\.private\..*
