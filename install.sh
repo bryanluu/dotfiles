@@ -166,7 +166,7 @@ inside_our_link() {
   parent=$(dirname "$1")
   while [ "$parent" != . ]; do
     if [ -L ~/"$parent" ]; then
-      case $(readlink ~/"$parent") in *dotfiles/*) return 0 ;; esac
+      in_dotfiles "$(readlink ~/"$parent")" && return 0
     fi
     parent=$(dirname "$parent")
   done
@@ -188,7 +188,7 @@ check_links() {
     echo "$path" >> "$tmp/new"
     inside_our_link "$path" && continue
     if [ -L ~/"$path" ]; then
-      case $(readlink ~/"$path") in *dotfiles/*) continue ;; esac # Stow updates its own
+      in_dotfiles "$(readlink ~/"$path")" && continue # Stow updates its own
     elif [ ! -e ~/"$path" ]; then
       continue
     fi
