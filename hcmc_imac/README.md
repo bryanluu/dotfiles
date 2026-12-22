@@ -16,22 +16,22 @@ export AGNOSTER_DIR_FG="#1A2400"
 ## Apply
 
 ```bash
-cd ~/.dotfiles/hcmc_imac
-stow -nv . --target=$HOME
-stow -v . --target=$HOME
+cd ~/.dotfiles
+stow -nv -t ~ common hcmc_imac
+stow -v -t ~ common hcmc_imac
 exec zsh
 ```
 
 ## Machine notes
 
 - Boot uses the 64-bit EFI loader (`grubx64.efi`) on `sda1`; Boot-Repair reports locked NVRAM, so the iMac firmware may need manual `EFI Boot` selection after changes.
-- Kernel parameters used for stability: `nomodeset` and `tsc=unstable`.
+- Kernel parameter used for stability: `tsc=unstable`. Don't add `nomodeset`: it stops the external display from working.
 - Thermal control: `mbpfan` installed and running.
 - Remote access: Tailscale plus OpenSSH server (`openssh-server`), with SSH enabled at boot.
 - Auto-login is enabled so the node returns to the desktop after power restoration.
 - Auto-power-on: `AutoBoot=%03` must be set from a macOS Recovery / macOS installer Terminal via `nvram AutoBoot=%03`; macOS Recovery was overwritten by Linux.
 - Check the PRAM battery if NVRAM settings or clock time are lost after full power removal.
-- If boot drops to `grub rescue>` or the display freezes, verify EFI loader bitness and re-check `nomodeset` / `tsc=unstable`.
+- If boot drops to `grub rescue>` or the display freezes, verify EFI loader bitness and re-check `tsc=unstable`.
 
 ## Night Mode & Screen Warmth (Theme Schedule)
 
@@ -50,7 +50,7 @@ Uses the community `xfce-patches` PPA, which adds a **Schedule** tab to **Settin
    - Enable **Change the style automatically at set times**.
    - Set location to **Asia/Ho_Chi_Minh** (sunrise 06:04, sunset 17:33).
    - **Sunrise:** Light variant / Light color scheme, 6500K.
-   - **Sunset:** Dark variant / Dark color scheme, 3500K (warm).
+   - **Sunset:** Dark variant / Dark color scheme, 3000K (warm).
 
 Settings are stored in xfconf under `xsettings` at `/Xfce/ThemeSchedule/*`. To inspect:
 
@@ -138,7 +138,7 @@ Share text and files with the iPad, through Jump Desktop or Termius.
 ### Text
 
 - **Copy in tmux:** drag, or press `v` then `y` in copy mode. It reaches both the desktop clipboard, which Jump shares, and the terminal you're connected from, such as Termius.
-- **Copy over SSH:** connect from inside tmux here, and text copied in tmux on the other computer, or with `term-copy` on Main Framework, reaches this desktop too.
+- **Copy over SSH:** connect from inside tmux here, and text copied in tmux on the other computer, or with `term-copy`, reaches this desktop too.
 - **Copy from a command:** `echo hello | term-copy` or `term-copy "hello"`.
 - **Copy in an app or terminal window:** as usual. Jump shares the desktop clipboard both ways.
 - **Paste from the iPad:** in Jump, Control+V, or Control+Shift+V in the terminal. In Termius, use its own paste.

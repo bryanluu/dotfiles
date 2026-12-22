@@ -1,11 +1,12 @@
 # Dotfiles
 
-Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Each machine has its own folder so host-specific configs, prompt colors, and post-install notes stay isolated.
+Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Settings every machine shares are in `common/`. Each machine also has its own folder for what only applies there: extra configs, prompt colors and post-install notes.
 
 ## Machines
 
 | Folder | Machine | Role | Prompt palette |
 |---|---|---|---|
+| [`common/`](common/README.md) | Every machine except the Framework Laptop | Shared settings and commands | |
 | `macbook_pro/` | MacBook Pro (macOS) | Primary mobile machine | 2A Soft Rainbow |
 | `main_framework/` | Framework Desktop | Primary Linux workstation | Black + Framework Orange |
 | `framework_laptop/` | Framework Laptop | Deprecated / sparing use | Muted Dark Grey |
@@ -36,13 +37,16 @@ Each machine folder has its own `README.md` with hardware notes and machine-spec
      brew install stow
      ```
 
-3. Dry-run, then apply the folder for this machine:
+3. Dry-run, then link `common/` and the folder for this machine:
 
    ```bash
-   cd ~/.dotfiles/macbook_pro   # or main_framework, framework_laptop, hcmc_imac
-   stow -nv . --target=$HOME
-   stow -v . --target=$HOME
+   cd ~/.dotfiles
+   mkdir -p ~/.local/bin ~/.config ~/.claude   # so Stow links the files, not the folders
+   stow -nv -t ~ common macbook_pro   # or main_framework, hcmc_imac
+   stow -v -t ~ common macbook_pro
    ```
+
+   For the Framework Laptop, link `framework_laptop` on its own.
 
 4. Reload the shell:
 
@@ -50,4 +54,4 @@ Each machine folder has its own `README.md` with hardware notes and machine-spec
    exec zsh
    ```
 
-If Stow reports existing conflicting files, remove the conflicting targets in `$HOME` first, then re-run `stow -v . --target=$HOME`.
+If Stow reports existing conflicting files, move them out of the way first, then re-run the last command.

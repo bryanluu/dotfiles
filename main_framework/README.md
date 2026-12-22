@@ -16,9 +16,9 @@ export AGNOSTER_DIR_FG="#000000"
 ## Apply
 
 ```bash
-cd ~/.dotfiles/main_framework
-stow -nv . --target=$HOME
-stow -v . --target=$HOME
+cd ~/.dotfiles
+stow -nv -t ~ common main_framework
+stow -v -t ~ common main_framework
 exec zsh
 ```
 

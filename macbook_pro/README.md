@@ -16,9 +16,9 @@ export AGNOSTER_DIR_FG="#1E2D26"
 ## Apply
 
 ```bash
-cd ~/.dotfiles/macbook_pro
-stow -nv . --target=$HOME
-stow -v . --target=$HOME
+cd ~/.dotfiles
+stow -nv -t ~ common macbook_pro
+stow -v -t ~ common macbook_pro
 exec zsh
 ```
 
