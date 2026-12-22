@@ -8,7 +8,7 @@
 
 # Scratch files, such as screenshots and mockups
 tmp/
-scratch/
+.scratch/
 
 # Tools and editors
 .tool-versions
