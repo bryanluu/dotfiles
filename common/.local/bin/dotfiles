@@ -2,6 +2,9 @@
 # Look after the dotfiles on every machine, from any of them.
 #
 #   dotfiles status           each machine's branch, changes and broken links
+#   dotfiles update           bring this machine up to date with GitHub
+#   dotfiles sync             show what updating every machine would do
+#   dotfiles sync --apply     update every machine that's ready
 #   dotfiles each 'COMMAND'   run a command on every machine that's online
 #
 # The other machines are reached over SSH, by their Tailscale names.
@@ -77,6 +80,34 @@ case $command in
   status)
     cat "$repo/lib/links.sh" "$repo/lib/status.sh" > "$tmp/script"
     on_every_machine "$tmp/script" "$(latest_main)" ;;
+  update)
+    case ${1:-} in
+      '') mode=apply ;;
+      --dry-run) mode=preview ;;
+      *) echo "usage: dotfiles update [--dry-run]" >&2; exit 2 ;;
+    esac
+    # From a copy, as updating can replace the script while it runs. It keeps the
+    # terminal, so install.sh can ask questions
+    cp "$repo/lib/update.sh" "$tmp/script"
+    code=0
+    bash "$tmp/script" "$mode" || code=$?
+    if [ "$mode" = apply ]; then
+      printf '\n%sStatus%s\n' "$bold" "$plain"
+      cat "$repo/lib/links.sh" "$repo/lib/status.sh" > "$tmp/status"
+      bash "$tmp/status" "$(latest_main)"
+    fi
+    exit $code ;;
+  sync)
+    case ${1:-} in
+      '') mode=preview ;;
+      --apply) mode=apply ;;
+      *) echo "usage: dotfiles sync [--apply]" >&2; exit 2 ;;
+    esac
+    cp "$repo/lib/update.sh" "$tmp/script"
+    code=0
+    on_every_machine "$tmp/script" "$mode" || code=$?
+    [ "$mode" = apply ] || echo "Nothing was changed. To update the machines that are ready: dotfiles sync --apply"
+    exit $code ;;
   each)
     [ $# -gt 0 ] || { echo "usage: dotfiles each 'COMMAND'" >&2; exit 2; }
     # Over SSH, my own commands and Homebrew's aren't on the PATH

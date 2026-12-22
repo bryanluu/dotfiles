@@ -27,7 +27,11 @@ To change something on every machine, edit it here. To change it on one, edit th
 Looks after the dotfiles on every machine, from any of them. It reaches the others over SSH by their Tailscale names, and says so if one is offline or asleep.
 
 - **`dotfiles status`:** each machine's branch, whether it's behind GitHub, uncommitted changes and broken links. It only reads.
+- **`dotfiles update`:** brings the machine you're on up to date: gets the latest from GitHub, runs `./install.sh`, then shows its status. Add `--dry-run` to see what's new first.
+- **`dotfiles sync`:** shows what that would do on every machine. `dotfiles sync --apply` does it.
 - **`dotfiles each 'df -h /'`:** runs one command on every machine that's online.
+
+`update` and `sync` skip a machine that isn't on `main`, or has uncommitted or unpushed work. `sync` can't type passwords, so it lists missing programs instead of installing them.
 
 Main Framework can reach the other two without a passphrase. From the iMac or MacBook, run `ssh-add` first.
 

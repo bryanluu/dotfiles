@@ -26,6 +26,8 @@ cd ~/.dotfiles
 exec zsh
 ```
 
+After that, `dotfiles update` does the same and gets the latest changes first. `dotfiles sync` does it for every machine. See [`common/`](common/README.md#dotfiles).
+
 `install.sh` works out which machine it's on, and is safe to run again:
 
 - **Programs:** lists any that are missing, and asks before installing them with Homebrew, `dnf` or `apt`. It never upgrades what's already there. Add `--extras` for bigger ones, such as Neovim and Ollama.
