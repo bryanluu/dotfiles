@@ -63,6 +63,12 @@ ollama pull gemma4:12b                    # about 8 GB
 
 `DOTFILES_MODEL` chooses another model. The instructions they follow are in `shared/local-ai/`. The iMac is too old for these.
 
+## tmux colours
+
+Each machine's status bar shows its name, in the colours of its zsh prompt, so you can tell which is which with tmux inside tmux. They're set at the end of its `.tmux.conf`; if you change them, change the `AGNOSTER_` colours in its `.zshrc` too.
+
+![The bar on each machine, and the iMac's tmux with Main Framework's inside it](../docs/tmux-bars.png)
+
 ## Claude Code
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
