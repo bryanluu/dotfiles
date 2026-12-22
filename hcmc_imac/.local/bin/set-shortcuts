@@ -31,7 +31,24 @@ set_key() { # commands|xfwm4, keys, what it does
     fi || { echo "couldn't change $2" >&2; failed=1; }
 }
 run() { set_key commands "$@"; }
-window() { set_key xfwm4 "$@"; }
+
+# The window manager only honours one key per action, whichever loads last. So
+# take the action away from any other key, or undo gives those back.
+window() { # keys, action
+    if [ -n "$undo" ]; then from=default; else from=custom; fi
+    for other in $(xfconf-query -c $channel -lv | awk -v p="/xfwm4/$from/" -v a="$2" \
+        'index($1, p) == 1 && $2 == a { print substr($1, length(p) + 1) }'); do
+        [ "$other" = "$1" ] && continue
+        if [ -n "$undo" ]; then
+            xfconf-query -c $channel -p "/xfwm4/custom/$other" -n -t string -s "$2"
+        else
+            xfconf-query -c $channel -p "/xfwm4/custom/$other" -r
+        fi
+    done
+    # It only notices removed keys once one is added, so always add this one anew
+    xfconf-query -c $channel -p "/xfwm4/custom/$1" -r 2>/dev/null
+    set_key xfwm4 "$1" "$2"
+}
 
 # Windows, to match Main Framework
 window '<Super>Left' tile_left_key
@@ -40,13 +57,16 @@ run '<Super>Up' "wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz"
 # Xfce can't untile a half-screen window directly, but maximizing it first works
 run '<Super>Down' "sh -c 'wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz; wmctrl -r :ACTIVE: -b remove,maximized_vert,maximized_horz'"
 window '<Super>h' hide_window_key
-window '<Super>Tab' cycle_windows_key
-window '<Shift><Super>Tab' cycle_reverse_windows_key
+window '<Super>Tab' switch_application_key
+window '<Alt>Tab' cycle_windows_key
+window '<Alt><Shift>Tab' cycle_reverse_windows_key
 window '<Super>grave' switch_window_key
 
 # Workspaces
-window '<Alt><Super>Left' left_workspace_key
-window '<Alt><Super>Right' right_workspace_key
+window '<Alt><Super>Left' prev_workspace_key
+window '<Alt><Super>Right' next_workspace_key
+window '<Primary><Alt>Left' left_workspace_key
+window '<Primary><Alt>Right' right_workspace_key
 window '<Shift><Alt><Super>Left' move_window_left_workspace_key
 window '<Shift><Alt><Super>Right' move_window_right_workspace_key
 

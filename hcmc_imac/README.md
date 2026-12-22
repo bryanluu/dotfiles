@@ -81,9 +81,11 @@ Window keys match Main Framework, and screenshot keys match macOS. Command acts 
 - **Command+Left / Right:** fill that half of the screen
 - **Command+Up / Down:** maximize / restore
 - **Command+H:** minimize
-- **Command+Tab:** switch windows (add Shift to go backwards)
+- **Command+Tab:** switch apps
+- **Option+Tab:** switch windows (add Shift to go backwards)
 - **Command+`:** switch windows of the same app
 - **Command+Option+Left / Right:** change workspace (add Shift to take the window along)
+- **Control+Option+Left / Right:** change workspace too, as before
 - **Command+A or Space:** search all apps
 - **Command+, (comma):** Settings Manager
 - **Command+L:** lock the screen
@@ -110,3 +112,13 @@ set-shortcuts
 ```
 
 Xfce keeps the keys in a file it rewrites itself, so Stow can't link them. To change one, edit `.local/bin/set-shortcuts` and run it again. `set-shortcuts --undo` goes back to Xfce's defaults for these keys.
+
+The window manager only honours one key per action, so `set-shortcuts` removes any other key for the ones it sets, such as the number pad's for tiling.
+
+### Workspace indicator
+
+The panel shows workspaces 1 to 4 next to the menu, with the current one highlighted. Click one to switch. To set it up again:
+
+1. Right-click the panel, then **Panel → Add New Items → Workspace Switcher**.
+2. In its properties, turn off the miniature view.
+3. Rename the workspaces to 1, 2, 3 and 4 in **Settings → Workspaces**.
