@@ -17,8 +17,8 @@ export AGNOSTER_DIR_FG="#000000"
 
 ```bash
 cd ~/.dotfiles
-stow -nv -t ~ common main_framework
-stow -v -t ~ common main_framework
+./install.sh --dry-run
+./install.sh
 exec zsh
 ```
 

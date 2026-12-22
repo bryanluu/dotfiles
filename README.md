@@ -14,44 +14,45 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). S
 
 Each machine folder has its own `README.md` with hardware notes and machine-specific setup.
 
-## Install
+## Install or update
 
-1. Clone the repo:
+On a new machine, or to bring one up to date:
 
-   ```bash
-   git clone https://github.com/bryanluu/dotfiles.git ~/.dotfiles
-   cd ~/.dotfiles
-   ```
+```bash
+git clone https://github.com/bryanluu/dotfiles.git ~/.dotfiles   # new machine only
+cd ~/.dotfiles
+./install.sh --dry-run   # shows what it would do, and changes nothing
+./install.sh
+exec zsh
+```
 
-2. Install GNU Stow:
+`install.sh` works out which machine it's on, and is safe to run again:
 
-   - Debian / Ubuntu / Linux Mint:
+- **Programs:** lists any that are missing, and asks before installing them with Homebrew, `dnf` or `apt`. It never upgrades what's already there. Add `--extras` for bigger ones, such as Neovim and Ollama.
+- **Settings:** links `common/` and the machine's own folder with Stow, and removes links to files that are gone from the repo.
+- **Your files:** makes a backup first, and moves anything in the way into it.
 
-     ```bash
-     sudo apt install stow
-     ```
+It covers every machine except the Framework Laptop, which is linked on its own: `cd ~/.dotfiles/framework_laptop && stow -v . --target=$HOME`.
 
-   - macOS with Homebrew:
+### Back up and undo
 
-     ```bash
-     brew install stow
-     ```
+```bash
+./backup.sh                 # save a copy of the repo and the settings it touches
+./backup.sh --list
+./backup.sh --restore 2026-12-22-230515
+```
 
-3. Dry-run, then link `common/` and the folder for this machine:
+Backups are kept in `~/.local/state/dotfiles/backups`, on that machine only. They leave out private SSH keys. Restoring asks first, and keeps what it replaces.
 
-   ```bash
-   cd ~/.dotfiles
-   mkdir -p ~/.local/bin ~/.config ~/.claude   # so Stow links the files, not the folders
-   stow -nv -t ~ common macbook_pro   # or main_framework, hcmc_imac
-   stow -v -t ~ common macbook_pro
-   ```
+### Link by hand
 
-   For the Framework Laptop, link `framework_laptop` on its own.
+`install.sh` runs Stow for you. To do it yourself:
 
-4. Reload the shell:
+```bash
+cd ~/.dotfiles
+mkdir -p ~/.local/bin ~/.config ~/.claude   # so Stow links the files, not the folders
+stow -nv -t ~ common macbook_pro   # or main_framework, hcmc_imac
+stow -v -t ~ common macbook_pro
+```
 
-   ```bash
-   exec zsh
-   ```
-
-If Stow reports existing conflicting files, move them out of the way first, then re-run the last command.
+If Stow says a file is in the way, move it first.

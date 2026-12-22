@@ -17,8 +17,8 @@ export AGNOSTER_DIR_FG="#1E2D26"
 
 ```bash
 cd ~/.dotfiles
-stow -nv -t ~ common macbook_pro
-stow -v -t ~ common macbook_pro
+./install.sh --dry-run
+./install.sh
 exec zsh
 ```
 

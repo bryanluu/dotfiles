@@ -17,8 +17,8 @@ export AGNOSTER_DIR_FG="#1A2400"
 
 ```bash
 cd ~/.dotfiles
-stow -nv -t ~ common hcmc_imac
-stow -v -t ~ common hcmc_imac
+./install.sh --dry-run
+./install.sh
 exec zsh
 ```
 
@@ -103,10 +103,10 @@ All but the last show a notification, with the file's name and folder if it was 
 
 ### Set up
 
-Install `xcape`, which tells a tap of Command from holding it, then link the files with Stow as above and apply the keys:
+Install `xcape`, which tells a tap of Command from holding it, then link the files as above and apply the keys:
 
 ```bash
-sudo apt install xcape
+sudo apt install xcape   # install.sh offers this too
 set-shortcuts
 ```
 
@@ -156,11 +156,10 @@ Jump and Termius don't pass files on, so these use Tailscale (Taildrop):
 
 ### Set up
 
-Turn on Taildrop in the Tailscale admin console, then run this before linking the files with Stow as above:
+Turn on Taildrop in the Tailscale admin console, then run this before linking the files as above:
 
 ```bash
-mkdir -p ~/.local/share/Thunar/sendto # so Stow links the menu item, not the folder
-sudo apt install xsel
+sudo apt install xsel   # install.sh offers this too
 sudo tailscale set --operator=$USER   # send and receive without sudo
 ```
 
@@ -193,5 +192,5 @@ To install it, download `agent-browser-linux-x64` from its [releases](https://gi
 
 ```bash
 install -m 755 agent-browser-linux-x64 ~/.local/bin/agent-browser
-mkdir -p ~/.agent-browser ~/.local/share/agent-browser   # before linking with Stow
+mkdir -p ~/.local/share/agent-browser
 ```
