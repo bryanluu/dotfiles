@@ -1,0 +1,59 @@
+#!/bin/sh
+# Take a screenshot and show a notification. See README.md for the shortcuts.
+# Usage: take-screenshot full|area save|ask|copy
+#   save: into ~/Pictures/Screenshots   ask: choose the name and folder
+#   copy: to the clipboard
+
+case $1 in
+    full) area=-f ;;
+    area) area=-r ;;
+    *) echo "usage: take-screenshot full|area save|ask|copy" >&2; exit 2 ;;
+esac
+
+dir=$HOME/Pictures/Screenshots
+name="Screenshot $(date +%F_%H-%M-%S).png"
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+shot=$tmp/$name
+
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a Screenshot -t 4000 -i "$1" "$2" "$text"
+}
+
+case $2 in
+    copy)
+        xfce4-screenshooter "$area" -c -s "$shot"
+        [ -s "$shot" ] && notify "$shot" "Screenshot copied" "Ready to paste"
+        exit ;;
+    save|ask)
+        xfce4-screenshooter "$area" -s "$shot" ;;
+    *) echo "usage: take-screenshot full|area save|ask|copy" >&2; exit 2 ;;
+esac
+[ -s "$shot" ] || exit 0 # cancelled
+
+mkdir -p "$dir"
+file=$dir/$name
+if [ "$2" = ask ]; then
+    file=$(zenity --file-selection --save --confirm-overwrite \
+        --title="Save screenshot as..." --filename="$file" 2>/dev/null) || exit 0
+    case $file in
+        *.[Pp][Nn][Gg]) ;;
+        *)  file=$file.png
+            # The save window only checked the name without .png
+            if [ -e "$file" ]; then
+                zenity --question --title="Replace file?" --no-markup \
+                    --text="$(basename "$file") already exists. Replace it?" 2>/dev/null || exit 0
+            fi ;;
+    esac
+fi
+
+if mv -f "$shot" "$file"; then
+    folder=$(dirname "$file")
+    case $folder in "$HOME"|"$HOME"/*) folder="~${folder#"$HOME"}" ;; esac
+    notify "$file" "Screenshot saved" "$(basename "$file")
+in $folder"
+else
+    notify dialog-error "Screenshot not saved" "Couldn't write to $file"
+    exit 1
+fi

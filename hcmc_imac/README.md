@@ -73,35 +73,37 @@ The key keeps its passphrase, as the disk isn't encrypted and the account is sha
 
 ## Screenshot Shortcuts (macOS style)
 
-The small Apple keyboard has no Print Screen key, so these use the macOS shortcuts instead. Command acts as Super.
+The small Apple keyboard has no Print Screen key, so these use the macOS shortcuts instead. Command acts as Super, and Option as Alt.
 
 - **Command+Shift+3:** save the whole screen to `~/Pictures/Screenshots`
 - **Command+Shift+4:** drag to select an area, then save it there
+- **Option+Shift+3 or 4:** same, but choose the name and folder
+- **Control+Command+Shift+3 or 4:** same, but copy to the clipboard
 - **Command+Shift+5:** open the screenshot window (whole screen, active window, area, delay)
-- **Control+Command+Shift+3 or 4:** same as 3 or 4, but copy to the clipboard
 
-Press Shift before Command. The other way round opens the Whisker menu, which can end up in the picture.
+All but the last show a notification, with the file's name and folder if it was saved. Press Escape to cancel an area.
 
-Xfce rewrites its shortcuts file itself, so set them with `xfconf-query` rather than Stow. Run this in a terminal on the iMac's desktop:
+With Command, press Shift first. The other way round opens the Whisker menu, which can end up in the picture.
+
+`.local/bin/take-screenshot` does the work, and is linked by Stow. Xfce rewrites its shortcuts file itself, so set the keys with `xfconf-query` instead. Run this in a terminal on the iMac's desktop:
 
 ```bash
-mkdir -p "$HOME/Pictures/Screenshots"
 add() { xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2"; }
-save() { echo "sh -c 'xfce4-screenshooter $1 -s \"\$HOME/Pictures/Screenshots/Screenshot \$(date +%F_%H-%M-%S).png\"'"; }
-add '<Shift><Super>numbersign' "$(save -f)"
-add '<Shift><Super>dollar' "$(save -r)"
+add '<Shift><Super>numbersign' "take-screenshot full save"
+add '<Shift><Super>dollar' "take-screenshot area save"
+add '<Shift><Alt>numbersign' "take-screenshot full ask"
+add '<Shift><Alt>dollar' "take-screenshot area ask"
+add '<Primary><Shift><Super>numbersign' "take-screenshot full copy"
+add '<Primary><Shift><Super>dollar' "take-screenshot area copy"
 add '<Shift><Super>percent' "xfce4-screenshooter"
-add '<Primary><Shift><Super>numbersign' "xfce4-screenshooter -f -c"
-add '<Primary><Shift><Super>dollar' "xfce4-screenshooter -r -c"
 ```
 
-- With Shift held, Xfce sees `#`, `$` and `%`, so `<Shift><Super>3` never triggers.
-- `-s` needs a full file name. Given only a folder, it asks where to save.
+With Shift held, Xfce sees `#`, `$` and `%`, so `<Shift><Super>3` never triggers.
 
 To remove them:
 
 ```bash
-for key in '<Shift><Super>'{numbersign,dollar,percent} '<Primary><Shift><Super>'{numbersign,dollar}; do
+for key in '<Shift><Super>'{numbersign,dollar,percent} '<Shift><Alt>'{numbersign,dollar} '<Primary><Shift><Super>'{numbersign,dollar}; do
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$key" -r
 done
 ```
