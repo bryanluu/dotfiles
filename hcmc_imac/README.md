@@ -138,6 +138,7 @@ Share text and files with the iPad, through Jump Desktop or Termius.
 ### Text
 
 - **Copy in tmux:** drag, or press `v` then `y` in copy mode. It reaches both the desktop clipboard, which Jump shares, and the terminal you're connected from, such as Termius.
+- **Copy over SSH:** connect from inside tmux here, and text copied in tmux on the other computer, or with `term-copy` on Main Framework, reaches this desktop too.
 - **Copy from a command:** `echo hello | term-copy` or `term-copy "hello"`.
 - **Copy in an app or terminal window:** as usual. Jump shares the desktop clipboard both ways.
 - **Paste from the iPad:** in Jump, Control+V, or Control+Shift+V in the terminal. In Termius, use its own paste.
@@ -148,7 +149,9 @@ In tmux, hold Shift while dragging to use the terminal's own selection. Prefix t
 
 Jump and Termius don't pass files on, so these use Tailscale (Taildrop):
 
-- **iMac to iPad:** right-click a file, then **Send To → iPad**. Or run `send-to-ipad FILE...`.
+- **iMac to iPad:** right-click a file, then **Send To → iPad**. Or run `send-via-taildrop ipad FILE...`.
+- **iMac to MacBook Pro:** the same, with **Send To → MacBook Pro** or `send-via-taildrop macbook FILE...`. It arrives in `~/Downloads`, and the path it should have there is copied.
+- **iMac to Main Framework:** right-click a file, then **Send To → Main Framework**. It goes to `~/Downloads/HCMC-iMac` there over SSH, and its path is copied. `send-via-ssh HOST FILE...` does the same for any computer this one can reach over SSH without a passphrase.
 - **iPad to iMac:** in Files, tap **Share → Tailscale**, then the iMac. It's saved in `~/Downloads`, with a notification saying which device sent it. `receive-files` does this, and starts at login.
 
 ### Set up

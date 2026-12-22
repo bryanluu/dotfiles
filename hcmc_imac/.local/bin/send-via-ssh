@@ -1,0 +1,61 @@
+#!/bin/bash
+# Send files to another computer over SSH, show a notification and copy their paths
+# there. They go in a folder named after this one, ~/Downloads/HCMC-iMac. For devices without SSH, see send-via-taildrop.
+# Usage: send-via-ssh HOST FILE...
+#        or right-click a file, then Send To > Main Framework
+#
+# It can't ask for a password or passphrase, so the key has to work without one.
+
+[ $# -gt 1 ] || { echo "usage: send-via-ssh HOST FILE..." >&2; exit 2; }
+host=$1
+from=$(hostname -s)
+shift
+words=${host#*@} # me@main-framework is shown as Main Framework
+read -ra words <<<"${words//-/ }"
+device=${words[*]^}
+
+notify() { # icon, title, text
+    text=$(printf '%s' "$3" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+    notify-send -a "Send to $device" -t 5000 -i "$1" "$2" "$text"
+}
+fail() { # file, reason
+    printf '%s: %s\n' "$1" "$2" >&2
+    notify dialog-error "Couldn't send to $device" "$(basename "$1"): $2"
+    exit 1
+}
+
+log=$(mktemp) || exit 1
+trap 'rm -f "$log"' EXIT
+paths=()
+for file in "$@"; do
+    [ -f "$file" ] || fail "$file" "not a file"
+    name=$(basename "$file")
+    case $name in
+        ?*.*) stem=${name%.*} ext=.${name##*.} ;;
+        *) stem=$name ext= ;;
+    esac
+    # Never replaces a file there: adds (1), (2)... to the name. It's uploaded under
+    # a temporary name first, and dropped if it didn't all arrive
+    size=$(stat -Lc %s "$file")
+    path=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -- "$host" "
+        stem=${stem@Q} ext=${ext@Q} d=\$HOME/Downloads/${from@Q} n=0
+        mkdir -p \"\$d\" && tmp=\$(mktemp \"\$d/.sending.XXXXXX\") || exit 1
+        cat >\"\$tmp\"
+        [ \$(wc -c <\"\$tmp\") -eq $size ] || { rm -f \"\$tmp\"; exit 1; }
+        to=\$d/\$stem\$ext
+        while ! ln \"\$tmp\" \"\$to\" 2>/dev/null; do
+            n=\$((n + 1)); [ \$n -lt 1000 ] || { rm -f \"\$tmp\"; exit 1; }
+            to=\"\$d/\$stem (\$n)\$ext\"
+        done
+        rm -f \"\$tmp\"; printf '%s\n' \"\$to\"" <"$file" 2>"$log")
+    error=$(tail -n 1 "$log")
+    [ -n "$path" ] || fail "$file" "${error:-the upload did not finish}"
+    paths+=("$path")
+done
+
+if [ $# -eq 1 ]; then what=$(basename "$1"); else what="$# files"; fi
+if term-copy --desktop "$(printf '%s\n' "${paths[@]}")"; then
+    what="$what
+Path copied"
+fi
+notify document-send "Sent to $device" "$what"
