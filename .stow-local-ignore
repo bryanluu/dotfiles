@@ -1,0 +1,2 @@
+# Stops "stow ." from linking this whole folder. Use ./install.sh instead
+.+
