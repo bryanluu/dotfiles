@@ -16,13 +16,8 @@ zstyle ':znap:*' repos-dir "$ZSH_CUSTOM/plugins"
 # choose a pretty color for ZSH suggestions
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=4"
 
-plugins=(
-  git
-  asdf
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  python
-)
+# Only for this machine. The shared settings add the rest
+plugins=(asdf python)
 
 # Settings shared by every machine, including Oh My Zsh
 source ~/.dotfiles/common/shared/zshrc
@@ -62,9 +57,7 @@ export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"
 export PATH="$PATH:/Users/bluu/.lmstudio/bin"
 # End of LM Studio CLI section
 
-export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+source ~/.dotfiles/common/shared/nvm.zsh
 
 # Over SSH, macOS doesn't say where its SSH agent is, so find it. The key then
 # stays loaded for every session until the next restart.

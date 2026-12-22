@@ -11,7 +11,7 @@ check() { # name command...
 
 while IFS= read -r file; do
   case $file in
-    *.zshrc|*.zshenv|common/shared/zshrc) check "$file" zsh -n "$file"; continue ;;
+    *.zshrc|*.zshenv|common/shared/zshrc|*.zsh) check "$file" zsh -n "$file"; continue ;;
     lib/*.sh) check "$file" shellcheck -S warning -s bash -e SC2034 "$file"; continue ;;
   esac
   case $(head -1 "$file" 2>/dev/null | tr -d '\0') in
