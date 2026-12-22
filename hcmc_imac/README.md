@@ -71,9 +71,27 @@ The key keeps its passphrase, as the disk isn't encrypted and the account is sha
 - `.zshrc` starts one SSH agent with `keychain --noask`, so opening a terminal never asks.
 - `.ssh/config` adds the key to that agent on first use.
 
-## Screenshot Shortcuts (macOS style)
+## Keyboard Shortcuts
 
-The small Apple keyboard has no Print Screen key, so these use the macOS shortcuts instead. Command acts as Super, and Option as Alt.
+Window keys match Main Framework, and screenshot keys match macOS. Command acts as Super, and Option as Alt.
+
+### Windows and apps
+
+- **Command, tapped alone:** Whisker menu
+- **Command+Left / Right:** fill that half of the screen
+- **Command+Up / Down:** maximize / restore
+- **Command+H:** minimize
+- **Command+Tab:** switch apps
+- **Option+Tab:** switch windows (add Shift to go backwards)
+- **Command+`:** switch windows of the same app
+- **Control+Option+Left / Right:** change workspace (add Shift to take the window along)
+- **Command+A or Space:** search all apps
+- **Command+, (comma):** Settings Manager
+- **Command+L:** lock the screen
+
+### Screenshots
+
+The small Apple keyboard has no Print Screen key.
 
 - **Command+Shift+3:** save the whole screen to `~/Pictures/Screenshots`
 - **Command+Shift+4:** drag to select an area, then save it there
@@ -83,27 +101,32 @@ The small Apple keyboard has no Print Screen key, so these use the macOS shortcu
 
 All but the last show a notification, with the file's name and folder if it was saved. Press Escape to cancel an area.
 
-With Command, press Shift first. The other way round opens the Whisker menu, which can end up in the picture.
+### Set up
 
-`.local/bin/take-screenshot` does the work, and is linked by Stow. Xfce rewrites its shortcuts file itself, so set the keys with `xfconf-query` instead. Run this in a terminal on the iMac's desktop:
-
-```bash
-add() { xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2"; }
-add '<Shift><Super>numbersign' "take-screenshot full save"
-add '<Shift><Super>dollar' "take-screenshot area save"
-add '<Shift><Alt>numbersign' "take-screenshot full ask"
-add '<Shift><Alt>dollar' "take-screenshot area ask"
-add '<Primary><Shift><Super>numbersign' "take-screenshot full copy"
-add '<Primary><Shift><Super>dollar' "take-screenshot area copy"
-add '<Shift><Super>percent' "xfce4-screenshooter"
-```
-
-With Shift held, Xfce sees `#`, `$` and `%`, so `<Shift><Super>3` never triggers.
-
-To remove them:
+Install `xcape`, which tells a tap of Command from holding it, then link the files with Stow as above and apply the keys:
 
 ```bash
-for key in '<Shift><Super>'{numbersign,dollar,percent} '<Shift><Alt>'{numbersign,dollar} '<Primary><Shift><Super>'{numbersign,dollar}; do
-  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$key" -r
-done
+sudo apt install xcape
+set-shortcuts
 ```
+
+Xfce keeps the keys in a file it rewrites itself, so Stow can't link them. To change one, edit `.local/bin/set-shortcuts` and run it again. `set-shortcuts --undo` goes back to Xfce's defaults for these keys.
+
+The window manager only honours one key per action, so `set-shortcuts` removes any other key for the ones it sets, such as the number pad's for tiling.
+
+### Through Jump Desktop
+
+The iPad keeps some Command shortcuts for itself, such as Command+Space and Command+Tab. So in Jump, **use Option wherever a shortcut above says Command**, and the other way round. For example, Option+Left tiles a window, and Option+Shift+3 saves a screenshot.
+
+- **Start menu:** tap Command, as on the iMac.
+- **Workspaces:** still Control+Option+Left / Right.
+
+`swap-jump-keys` does this at login, for Jump's virtual keyboard only, so the iMac's own keyboard works as usual even while Jump is connected. `swap-jump-keys --undo` turns it off until the next login.
+
+### Workspace indicator
+
+The panel shows workspaces 1 to 4 next to the menu, with the current one highlighted. Click one to switch. To set it up again:
+
+1. Right-click the panel, then **Panel → Add New Items → Workspace Switcher**.
+2. In its properties, turn off the miniature view.
+3. Rename the workspaces to 1, 2, 3 and 4 in **Settings → Workspaces**.

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Swap Option and Command for Jump Desktop only. The iPad keeps shortcuts such
+# as Command+Space for itself, but passes Option on. Jump types through X's
+# virtual keyboard, so the iMac's own keyboard isn't affected.
+# Usage: swap-jump-keys [--undo]
+
+: "${DISPLAY:=:0}"
+export DISPLAY
+id=$(xinput list --id-only "Virtual core XTEST keyboard") || exit 1
+
+if [ "$1" = --undo ]; then
+    layout=$(setxkbmap -print)
+else
+    layout=$(setxkbmap -option altwin:swap_alt_win -print)
+fi
+# Not "setxkbmap -device", as that also saves the swap as the general setting,
+# which could later spread to the iMac's own keyboard
+printf '%s\n' "$layout" | xkbcomp -w0 -i "$id" - "$DISPLAY"
