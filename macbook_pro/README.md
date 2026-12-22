@@ -29,11 +29,13 @@ exec zsh
 
 ## GitHub SSH Key
 
-`.ssh/config` gets the key's passphrase from the macOS Keychain. Save it there once:
+The macOS Keychain keeps the key's passphrase, so it's only asked for once. `~/.ssh/config` isn't in this repo, as it also lists private servers. It needs this section:
 
-```bash
-ssh-add --apple-use-keychain ~/.ssh/id_ed25519   # or whatever the key is called
-ssh -T git@github.com
+```
+Host github.com
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
 ```
 
-If `~/.ssh/config` already exists, copy the `Host github.com` section into it instead of linking the file with Stow.
+Then run `ssh -T git@github.com` and enter the passphrase once. Don't run the `keychain` tool in `.zshrc`: it starts its own agent and asks again.
