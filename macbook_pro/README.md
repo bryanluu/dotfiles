@@ -29,7 +29,9 @@ exec zsh
 
 ## GitHub SSH Key
 
-The macOS Keychain keeps the key's passphrase, so it's only asked for once. `~/.ssh/config` isn't in this repo, as it also lists private servers. It needs this section:
+In windows opened on the MacBook, the macOS Keychain keeps the key's passphrase, so it's only asked for once. Over SSH the Keychain is locked, so `.zshrc` connects to the Mac's own SSH agent instead. If the key isn't loaded there yet, it's asked for once, then kept for every session until the next restart.
+
+`~/.ssh/config` isn't in this repo, as it also lists private servers. It needs this section:
 
 ```
 Host github.com
@@ -38,4 +40,4 @@ Host github.com
   IdentityFile ~/.ssh/id_ed25519
 ```
 
-Then run `ssh -T git@github.com` and enter the passphrase once. Don't run the `keychain` tool in `.zshrc`: it starts its own agent and asks again.
+Then run `ssh -T git@github.com` in a window on the MacBook and enter the passphrase once. Don't run the `keychain` tool in `.zshrc`: it starts its own agent and asks again.
