@@ -1,0 +1,79 @@
+# Gitmoji for commit messages. Used by Neovim (Control+G then E, in a commit message)
+# and by draft-commit. Add your own anywhere: the code, then what it means. Then sort
+# the list again, in Neovim:  :7,$sort
+# A * marks the everyday ones, the only ones the small AI models choose from: with
+# the whole list, they make worse choices.
+
+:adhesive_bandage: Simple fix for a non-critical issue
+:alembic: Perform experiments
+:alien: Update code due to external API changes
+:ambulance: Critical hotfix
+:arrow_down: Downgrade dependencies
+:arrow_up: * Upgrade dependencies
+:art: * Improve the structure or format of the code, with no new behaviour
+:beers: Write code drunkenly
+:bento: Add or update assets
+:bookmark: Release / Version tags
+:boom: Introduce breaking changes
+:bricks: Infrastructure related changes
+:bug: * Fix a bug
+:building_construction: Make architectural changes
+:bulb: Add or update comments in source code
+:busts_in_silhouette: Add or update contributor(s)
+:camera_flash: Add or update snapshots
+:card_file_box: Perform database related changes
+:chart_with_upwards_trend: Add or update analytics or track code
+:children_crossing: Improve user experience / usability
+:closed_lock_with_key: Add or update secrets
+:clown_face: Mock things
+:coffin: Remove dead code
+:construction: Work in progress
+:construction_worker: Add or update CI build system
+:dizzy: Add or update animations and transitions
+:egg: Add or update an easter egg
+:fire: * Remove code or files
+:globe_with_meridians: Internationalization and localization
+:goal_net: Catch errors
+:green_heart: Fix CI build
+:hammer: Add or update development scripts
+:heavy_minus_sign: Remove a dependency
+:heavy_plus_sign: Add a dependency
+:iphone: Work on responsive design
+:label: Add or update types
+:lipstick: Add or update the UI and style files
+:lock: Fix security or privacy issues
+:loud_sound: Add or update logs
+:mag: Improve SEO
+:memo: * Add or update documentation
+:money_with_wings: Add sponsorships or money-related infrastructure
+:monocle_face: Data exploration / inspection
+:mute: Remove logs
+:necktie: Add or update business logic
+:package: Add or update compiled files or packages
+:page_facing_up: Add or update license
+:passport_control: Work on authorization, roles, permissions
+:pencil2: Fix typos
+:poop: Write bad code that needs to be improved
+:pushpin: Pin dependencies to specific versions
+:recycle: * Refactor code
+:rewind: Revert changes
+:rocket: Deploy stuff
+:rotating_light: Fix compiler / linter warnings
+:safety_vest: Add or update code related to validation
+:see_no_evil: Add or update a .gitignore file
+:seedling: Add or update seed files
+:sparkles: * Introduce new features
+:speech_balloon: Add or update text and literals
+:stethoscope: Add or update healthcheck
+:tada: Begin a project
+:technologist: Improve developer experience
+:test_tube: Add a failing test
+:thread: Add or update code related to multithreading / concurrency
+:triangular_flag_on_post: Add, update, or remove feature flags
+:truck: * Move or rename resources (files, paths, routes)
+:twisted_rightwards_arrows: Merge branches
+:wastebasket: Deprecate code that needs to be cleaned up
+:wheelchair: Improve accessibility
+:white_check_mark: * Add, update, or pass tests
+:wrench: * Add or update configuration files, settings or aliases
+:zap: Improve performance

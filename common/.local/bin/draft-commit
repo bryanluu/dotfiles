@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Draft a commit message for your staged changes, using a small AI model on this
-# computer. It only prints the message.
+# Draft a commit message for your staged changes, using a small AI model on one
+# of my computers. It only prints the message.
 # Usage: draft-commit
 #        draft-commit | git commit -e -F -     open it in your editor, then commit
 set -euo pipefail
@@ -12,12 +12,17 @@ git diff --cached --quiet && { echo "Nothing is staged. Use git add first." >&2;
 change=$(git diff --cached --stat | tail -n 40; echo; git diff --cached --no-color --no-ext-diff | head -c 30000 || true)
 [ "$(git diff --cached | wc -c)" -lt 30000 ] || echo "This is a big change, so only the first part was read." >&2
 
-message=$(local_ai draft-commit.md '' "$change" | grep -v '^```')
+gitmoji="Gitmoji:
+$(sed -n 's/^\(:[^ ]*:\) \* /\1 /p' ~/.dotfiles/common/shared/gitmoji.txt)"
+message=$(local_ai draft-commit.md "$gitmoji" "$change" | grep -v '^```')
 title=$(printf '%s\n' "$message" | head -n 1)
 if [ ${#title} -gt 50 ]; then # small models often miscount, so ask once more
-  shorter=$(local_ai draft-commit.md "Reply with only the first line. It must be much shorter than this one, which is ${#title} characters: $title" "$change" | head -n 1)
+  shorter=$(local_ai draft-commit.md "$gitmoji
+Reply with only the first line. It must be much shorter than this one, which is ${#title} characters: $title" "$change" | head -n 1)
   [ ${#shorter} -lt ${#title} ] && [ -n "$shorter" ] && message=$shorter$(printf '%s\n' "$message" | sed '1s/.*//')
   title=$(printf '%s\n' "$message" | head -n 1)
   [ ${#title} -le 50 ] || echo "The first line is ${#title} characters, over 50." >&2
 fi
+grep -F -- "${title%% *} " ~/.dotfiles/common/shared/gitmoji.txt > /dev/null ||
+  echo "${title%% *} isn't on the gitmoji list. Check it before you commit." >&2
 printf '%s\n' "$message"
