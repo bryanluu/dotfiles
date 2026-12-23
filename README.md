@@ -23,6 +23,12 @@ On a new machine, get the repo. It can go anywhere, as `install.sh` links it to 
 git clone https://github.com/bryanluu/dotfiles.git ~/.dotfiles
 ```
 
+This works before the machine has an SSH key. GitHub only turned off passwords, which pushing over HTTPS used. So to push from this machine, [add its key to GitHub](https://github.com/settings/keys), then switch to SSH:
+
+```bash
+git -C ~/.dotfiles remote set-url origin git@github.com:bryanluu/dotfiles.git
+```
+
 See what it would do. This changes nothing:
 
 ```bash
