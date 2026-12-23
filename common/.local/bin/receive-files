@@ -44,6 +44,8 @@ while :; do
         done
         mv -n "$file" "$to" || continue
         text=$(basename "$to" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+        # With no desktop to answer, notify-send could wait and hold up the next file.
+        # So stop it if it isn't done in 10 seconds
         timeout 10 notify-send -a "Received file" -t 8000 -i folder-download "File received${from:+ from $from}" "$text
 in ~/Downloads"
     done
