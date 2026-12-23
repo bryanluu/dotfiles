@@ -42,18 +42,3 @@ Then run `ssh -T git@github.com` in a window on the MacBook and enter the passph
 In Finder, right-click files, then **Quick Actions → Send to iPad**, **iMac** or **Main Framework**. They go through Tailscale, so no key or passphrase is needed. If an entry is missing, choose **Quick Actions → Customize** and tick it, or log out and back in.
 
 These are Automator workflows in `~/Library/Services`. Each one only runs `send-via-taildrop`. Each workflow is linked as a whole folder, so changes made in Automator show up in this repo.
-
-## AI models
-
-`ask`, `explain` and `draft-commit` use Main Framework's model until this is set up. Install Ollama, among other extras:
-
-```bash
-~/.dotfiles/install.sh --extras
-```
-
-Keep it running in the background, and get the model, about 8 GB:
-
-```bash
-brew services start ollama
-ollama pull gemma4:12b
-```

@@ -18,7 +18,7 @@ vim.api.nvim_create_autocmd("FileType", {
   desc = "Hard wrap prose filetypes at 80 cols",
 })
 
--- The list is shared with draft-commit. Each line is ":code: what it means"
+-- The list is shared with draft-commit. Each line is ":code: what it means", with a * before the meaning of everyday ones
 local function read_gitmojis()
   local items = {}
   local file = io.open(vim.fn.expand("~/.dotfiles/common/shared/gitmoji.txt"))
@@ -26,7 +26,7 @@ local function read_gitmojis()
     return items
   end
   for line in file:lines() do
-    local code, desc = line:match("^%*? ?(:[%w_+-]+:)%s+(.+)")
+    local code, desc = line:match("^(:[%w_+-]+:)%s+%*?%s*(.+)")
     if code then
       table.insert(items, { code = code, desc = desc })
     end
