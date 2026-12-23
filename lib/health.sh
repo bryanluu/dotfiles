@@ -43,7 +43,11 @@ else
   warn "no system backups found"
 fi
 
-# ---- The iMac's graphics driver is patched, and only fits one kernel
+# ---- The iMac's Mini DisplayPort output only works with a patched graphics driver
+# (nouveau), and each patched driver only fits one kernel. Its own screen works without.
+# TODO: remove this check once the output works without the patch, either because the
+# fix is in Linux Mint's own kernel, or with a different adapter. See the ticket about
+# the iMac's Mini DisplayPort in Notion.
 check_graphics_driver() {
   local next new version
   driver() { [ -e "/lib/modules/$1/updates/nouveau.ko" ]; }
@@ -77,7 +81,7 @@ check_disk_unlock() {
     systemctl is-enabled "$check" > /dev/null 2>&1 || warn "disk unlock: the phone alert $check is off"
   done
   if [ -n "$safe" ]; then ok "restart: should be safe. The disk should unlock by itself"
-  else warn "DON'T RESTART REMOTELY: it could get stuck asking for the disk passphrase"; fi
+  else warn "restart: it may stop at the disk passphrase. Someone at home would need to type it"; fi
 }
 
 case $(this_machine) in

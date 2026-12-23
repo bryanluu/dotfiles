@@ -29,7 +29,7 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 
 - **`dotfiles status`:** each machine's branch, whether it's behind GitHub, uncommitted changes and broken links. It only reads.
 - **`dotfiles update`:** brings the machine you're on up to date: gets the latest from GitHub, runs `./install.sh`, then shows its status. Add `--dry-run` to see what's new first.
-- **`dotfiles sync`:** shows what that would do on every machine. `dotfiles sync --apply` does it.
+- **`dotfiles sync`:** shows what that would do on every machine. `dotfiles sync --apply` does it. It ends with a summary: which were updated, and which were missed and why.
 - **`dotfiles health`:** disk space, uptime, failed services, waiting updates and the last backup. A `!` marks anything to look at. On the iMac it also checks the patched graphics driver against kernel updates, and on Main Framework whether it's safe to restart from afar.
 - **`dotfiles each 'df -h /'`:** runs one command on every machine that's online.
 
