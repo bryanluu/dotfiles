@@ -14,15 +14,15 @@ set -euo pipefail
 repo=$(cd ~/.dotfiles && pwd -P)
 # shellcheck source=../../../lib/machines.sh
 . "$repo/lib/machines.sh"
+# shellcheck source=../../../lib/paint.sh
+. "$repo/lib/paint.sh"
 me=$(this_machine)
 github=https://github.com/bryanluu/dotfiles.git
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-if [ -t 1 ]; then bold=$(printf '\033[1m') plain=$(printf '\033[0m'); else bold='' plain=''; fi
-
-usage() { sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+usage() { sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//' | paint help; }
 
 # Run a script (on standard input) on one machine, with arguments
 run_on() { # machine arguments...
@@ -45,9 +45,10 @@ explain_ssh_error() { # file with the errors
 }
 
 # Run the same script on every machine at once, then show the results in order
-on_every_machine() { # script-file arguments...
-  local script=$1 machine code failed=0
-  shift
+on_every_machine() { # kind-of-output script-file arguments...
+  local kind=$1 script=$2 machine code failed=0
+  shift 2
+  if [ -t 1 ] && colour_on; then printf '\033[2mAsking every machine...\033[0m'; fi
   for machine in $(all_machines "$repo"); do
     {
       code=0
@@ -56,14 +57,14 @@ on_every_machine() { # script-file arguments...
     } &
   done
   wait
+  if [ -t 1 ] && colour_on; then printf '\r\033[K'; fi
   for machine in $(all_machines "$repo"); do
     code=$(cat "$tmp/$machine.code")
-    printf '%s%s%s%s\n' "$bold" "$(printf %s "$machine" | tr _ -)" "$plain" \
-      "$([ "$machine" = "$me" ] && echo ' (this machine)')"
-    cat "$tmp/$machine.out"
+    machine_title "$repo" "$machine" "$([ "$machine" = "$me" ] && echo 'this machine')"
+    if [ "$kind" = as-is ]; then cat "$tmp/$machine.out"; else paint "$kind" < "$tmp/$machine.out"; fi
     # SSH itself fails with 255. Anything else is from the command that was run
     if [ "$code" = 255 ] && [ "$machine" != "$me" ]; then explain_ssh_error "$tmp/$machine.err"
-    else sed 's/^/  /' "$tmp/$machine.err"; fi
+    else sed 's/^/  /' "$tmp/$machine.err"; fi | paint error
     [ "$code" = 0 ] || failed=1
     echo
   done
@@ -85,7 +86,7 @@ sync_summary() { # apply or preview
     else current="$current, $name"; fi
     if grep '^Missing programs' "$out" > /dev/null; then programs="$programs, $name"; fi
   done
-  printf '%sSummary%s\n' "$bold" "$plain"
+  echo Summary
   if [ -n "$updated" ]; then
     if [ "$1" = apply ]; then echo "  Updated: ${updated#, }"; else echo "  Would update: ${updated#, }"; fi
   fi
@@ -106,7 +107,7 @@ command=${1:-}
 case $command in
   status)
     cat "$repo/lib/links.sh" "$repo/lib/status.sh" > "$tmp/script"
-    on_every_machine "$tmp/script" "$(latest_main)" ;;
+    on_every_machine status "$tmp/script" "$(latest_main)" ;;
   update)
     case ${1:-} in
       '') mode=apply ;;
@@ -115,13 +116,14 @@ case $command in
     esac
     # From a copy, as updating can replace the script while it runs. It keeps the
     # terminal, so install.sh can ask questions
-    cp "$repo/lib/update.sh" "$tmp/script"
+    cat "$repo/lib/paint.sh" "$repo/lib/update.sh" > "$tmp/script"
     code=0
     bash "$tmp/script" "$mode" || code=$?
     if [ "$mode" = apply ]; then
-      printf '\n%sStatus%s\n' "$bold" "$plain"
+      echo
+      machine_title "$repo" "$me" status
       cat "$repo/lib/links.sh" "$repo/lib/status.sh" > "$tmp/status"
-      bash "$tmp/status" "$(latest_main)"
+      bash "$tmp/status" "$(latest_main)" | paint status
     fi
     exit $code ;;
   sync)
@@ -130,14 +132,14 @@ case $command in
       --apply) mode=apply ;;
       *) echo "usage: dotfiles sync [--apply]" >&2; exit 2 ;;
     esac
-    cp "$repo/lib/update.sh" "$tmp/script"
+    cat "$repo/lib/paint.sh" "$repo/lib/update.sh" > "$tmp/script"
     code=0
-    on_every_machine "$tmp/script" "$mode" || code=$?
-    sync_summary "$mode"
+    on_every_machine sync "$tmp/script" "$mode" || code=$?
+    sync_summary "$mode" | paint summary
     exit $code ;;
   health)
     cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
-    on_every_machine "$tmp/script" ;;
+    on_every_machine health "$tmp/script" ;;
   each)
     [ $# -gt 0 ] || { echo "usage: dotfiles each 'COMMAND'" >&2; exit 2; }
     # Over SSH, my own commands and Homebrew's aren't on the PATH
@@ -146,7 +148,7 @@ PATH=$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin
 eval "$1" < /dev/null 2>&1 | sed 's/^/  /'
 exit "${PIPESTATUS[0]}"
 SCRIPT
-    on_every_machine "$tmp/script" "$*" ;;
+    on_every_machine as-is "$tmp/script" "$*" ;;
   ''|-h|--help|help) usage ;;
   *) echo "dotfiles: unknown command: $command" >&2; usage >&2; exit 2 ;;
 esac

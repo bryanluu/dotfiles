@@ -35,6 +35,10 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 
 `update` and `sync` skip a machine that isn't on `main`, or has uncommitted or unpushed work. `sync` can't type passwords, so it lists missing programs instead of installing them.
 
+In a terminal, the output has colours: green ticks for what's fine, yellow `!` for anything to look at, and each machine's name in the colours of its tmux bar. `lib/paint.sh` adds them. To turn them off, set `NO_COLOR=1`.
+
+![The output of dotfiles sync and dotfiles health, with made-up machines](../docs/dotfiles-output.png)
+
 Main Framework can reach the other two without a passphrase. From the iMac or MacBook, run `ssh-add` first.
 
 Only Main Framework's key has no passphrase: it runs jobs with nobody there to type one, only Bryan uses it, and its disk is encrypted. The iMac's disk isn't, and the family shares it. The MacBook's Keychain remembers the passphrase.
