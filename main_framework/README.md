@@ -19,5 +19,6 @@ See [Install or update](../README.md#install-or-update).
 
 ## Notes
 
+- It starts without a desktop. To connect with Jump Desktop, run `desktop-on` over SSH first. It asks for your password.
 - Treat this as the reference Linux configuration for the repo.
 - Review any `systemd/user/` services before applying if you do not want them enabled automatically.

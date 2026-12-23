@@ -8,23 +8,26 @@ export PATH="$HOME/.local/bin:$PATH"
 # Oh My Zsh. See https://github.com/ohmyzsh/ohmyzsh/wiki/Settings for its options
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="agnoster"
+# Plugins for every machine, before the ones its own .zshrc adds:
+#   git                       short commands, such as gst for git status
+#   zsh-autosuggestions       grey suggestions from your history. Right arrow accepts
+#   zsh-syntax-highlighting   colours commands as you type. It has to come last
+typeset -U plugins
+plugins=(git $plugins)
+for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -d $ZSH/plugins/$_plugin || -d $ZSH/custom/plugins/$_plugin ]] && plugins+=($_plugin)
+done
+unset _plugin
 source $ZSH/oh-my-zsh.sh
 
-# Editor: Neovim, but plain Vim over SSH, or whichever is installed
-if [[ -n $SSH_CONNECTION ]]; then _editors=(vim nvim vi); else _editors=(nvim vim vi); fi
-for EDITOR in $_editors; do (( $+commands[$EDITOR] )) && break; done
+# Editor: Neovim, or whichever is installed
+for EDITOR in nvim vim vi; do (( $+commands[$EDITOR] )) && break; done
 export EDITOR
-unset _editors
 
 # Reload these settings
 alias refresh=". ~/.zshrc"
 # Make parent directories, and say which
 alias mkdir="mkdir -pv"
-
-# Colours for commands as you type, where the system package provides them
-if [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-fi
 
 # Put the command that ask suggests on the prompt, to check and run with Return
 ask() {

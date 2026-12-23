@@ -82,8 +82,7 @@ rg|ripgrep' ;;
     necessary='fzf|fzf
 gh|gh
 shellcheck|ShellCheck
-wl-copy|wl-clipboard
-/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting'
+wl-copy|wl-clipboard'
     bigger='fd|fd-find
 nvim|neovim
 ollama|ollama
@@ -93,8 +92,7 @@ rg|ripgrep' ;;
 notify-send|libnotify-bin
 vim|vim
 xcape|xcape
-xsel|xsel
-/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting'
+xsel|xsel'
     bigger='' ;;
 esac
 necessary="$every_machine
@@ -105,7 +103,6 @@ missing_from() { # list of "check|package" -> packages that aren't there
   while IFS='|' read -r check package; do
     case $check in
       '') ;;
-      /*) [ -e "$check" ] || echo "$package" ;;
       # asdf can be a folder with its own loader instead of a command
       asdf) has asdf || [ -d ~/.asdf ] || echo "$package" ;;
       *) has "$check" || echo "$package" ;;
@@ -121,11 +118,10 @@ clones=''
 want_clone() { [ -e "$1" ] || clones="$clones$1|$2
 "; }
 want_clone ~/.oh-my-zsh https://github.com/ohmyzsh/ohmyzsh.git
-custom=~/.oh-my-zsh/custom/plugins
-[ -e ~/.oh-my-zsh/plugins/zsh-autosuggestions ] ||
-  want_clone "$custom/zsh-autosuggestions" https://github.com/zsh-users/zsh-autosuggestions.git
-[ "$manager" = brew ] && [ ! -e ~/.oh-my-zsh/plugins/zsh-syntax-highlighting ] &&
-  want_clone "$custom/zsh-syntax-highlighting" https://github.com/zsh-users/zsh-syntax-highlighting.git
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [ -e ~/.oh-my-zsh/plugins/$plugin ] ||
+    want_clone ~/.oh-my-zsh/custom/plugins/$plugin https://github.com/zsh-users/$plugin.git
+done
 
 install_programs() {
   local answer dir url
