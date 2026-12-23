@@ -17,7 +17,8 @@ dotfiles_links() {
   local home=${1:-$HOME} dir link target
   {
     find "$home" -maxdepth 1 -type l 2>/dev/null
-    for dir in .config .claude .local/bin .local/share/Thunar .ssh .agent-browser; do
+    for dir in .config .claude .local/bin .local/share/Thunar .local/share/nautilus \
+      .local/share/applications .ssh .agent-browser; do
       [ -d "$home/$dir" ] && [ ! -L "$home/$dir" ] || continue
       # Skip big app folders that never hold our links
       find "$home/$dir" -maxdepth 7 \( -name node_modules -o -name BraveSoftware \

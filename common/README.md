@@ -44,7 +44,9 @@ Only Main Framework's key has no passphrase: it runs jobs with nobody there to t
 - **`notify macbook-pro "Backup finished"`:** shows a notification on another computer, by its Tailscale name. It goes over SSH, so nobody has to be waiting for it, but someone must be logged in there. Anyone using the iMac can see its notifications.
 - **`notify iphone "Done"`:** the same on a phone or tablet, through the [ntfy](https://ntfy.sh) app. These pass through a public service, so don't put anything private in them. Handy after a long command: `make; notify iphone "Done"`.
 - **`send-via-ssh main-framework FILE...`:** sends files to `~/Downloads/` on another computer, in a folder named after this one, and copies their paths here.
-- **`send-via-taildrop ipad FILE...`:** sends files to a device without SSH: `ipad`, `iphone`, or a Mac.
+- **`send-via-taildrop ipad FILE...`:** sends files with Tailscale, which also reaches devices without SSH: `ipad`, `iphone`, `macbook`, `imac` or `framework`.
+- **Several at once:** separate devices with commas, as in `send-via-taildrop ipad,macbook FILE...`. All three commands can do this. If one device fails, the others still get it, and it says which one didn't.
+- **`receive-files`:** saves files sent with Tailscale to `~/Downloads` on the iMac and Main Framework, and shows a notification. It runs in the background, and `install.sh` turns it on. Sending over SSH works without it.
 
 To set up a phone, run `notify --setup iphone` and follow what it says. The topic it makes is like a password. It's kept in `~/.config/dotfiles`, not in this repo.
 

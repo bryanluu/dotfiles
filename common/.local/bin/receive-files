@@ -1,11 +1,15 @@
 #!/bin/sh
 # Save files sent with Tailscale (Taildrop) to ~/Downloads, and show a
-# notification. Started at login by ~/.config/autostart/receive-files.desktop.
+# notification. Runs in the background on the Linux machines, as the service
+# receive-files. install.sh turns it on. On other devices, Tailscale's app does this.
+#
+#   systemctl --user status receive-files          is it running?
+#   systemctl --user disable --now receive-files   turn it off
 
 inbox=$HOME/.cache/receive-files
 mkdir -p "$inbox" "$HOME/Downloads"
 exec 9>"$inbox.lock"
-flock -n 9 || exit 0 # already running
+flock 9 # if it's already running, wait until that one stops
 
 # Who sent the files that arrived since this time. Only Tailscale's log says, and
 # without file names, so this is blank if it isn't there, or lists them all
@@ -40,7 +44,9 @@ while :; do
         done
         mv -n "$file" "$to" || continue
         text=$(basename "$to" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
-        notify-send -a "Received file" -t 8000 -i folder-download "File received${from:+ from $from}" "$text
+        # With no desktop to answer, notify-send could wait and hold up the next file.
+        # So stop it if it isn't done in 10 seconds
+        timeout 10 notify-send -a "Received file" -t 8000 -i folder-download "File received${from:+ from $from}" "$text
 in ~/Downloads"
     done
 done

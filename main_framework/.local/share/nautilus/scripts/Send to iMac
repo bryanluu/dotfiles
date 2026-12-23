@@ -1,0 +1,7 @@
+#!/bin/sh
+# In Files, right-click a file, then Scripts > Send to iMac
+PATH=$HOME/.local/bin:$PATH
+IFS='
+' # one file per line, so names can have spaces
+set -f
+exec send-via-ssh hcmc-imac $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS

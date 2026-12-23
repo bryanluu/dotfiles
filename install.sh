@@ -238,8 +238,22 @@ link_settings() {
   echo "Linked. To undo it: $backup/tools/backup.sh --restore $backup"
 }
 
+# Receive files sent with Tailscale. The Mac's Tailscale app does it by itself
+start_receiving() {
+  [ "$(uname)" = Linux ] && has tailscale && has systemctl || return 0
+  systemctl --user show-environment > /dev/null 2>&1 || return 0 # not logged in, or in a container
+  [ "$(systemctl --user is-enabled receive-files 2>/dev/null)" = enabled ] && return 0
+  if [ -n "$dry" ]; then say "It would turn on receive-files, which saves files sent with Tailscale."; return 0; fi
+  if systemctl --user daemon-reload && systemctl --user --quiet enable --now receive-files; then
+    say "Turned on receive-files, which saves files sent with Tailscale to Downloads."
+  else
+    say "Couldn't turn on receive-files. Try: systemctl --user enable --now receive-files"
+  fi
+}
+
 install_programs
 link_settings
+start_receiving
 case ${SHELL:-} in
   */zsh) ;;
   *) has zsh && say "Your login shell isn't zsh. To change it: chsh -s $(command -v zsh)" ;;
