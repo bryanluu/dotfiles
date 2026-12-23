@@ -18,6 +18,8 @@ repo=$(cd "$(dirname "$0")" && pwd -P)
 . "$repo/lib/links.sh"
 # shellcheck source=lib/machines.sh
 . "$repo/lib/machines.sh"
+# shellcheck source=lib/paint.sh
+. "$repo/lib/paint.sh"
 # Homebrew isn't on the PATH over SSH
 PATH=$PATH:/opt/homebrew/bin:/usr/local/bin
 
@@ -43,12 +45,12 @@ has() { command -v "$1" > /dev/null 2>&1; }
 [ -n "$machine" ] || machine=$(this_machine)
 [ -f "$repo/$machine/.stow-local-ignore" ] ||
   die "no folder for '$machine' that works with common/. Choose one with --machine NAME."
-echo "Machine: $machine"
+echo "Machine: $machine" | paint install
 
 # ---- The settings look for the repo at ~/.dotfiles, so link it there if it's elsewhere
 if [ ! -e ~/.dotfiles ] && [ ! -L ~/.dotfiles ]; then
   if [ -n "$dry" ]; then echo "It would link ~/.dotfiles to $repo"
-  else ln -s "$repo" ~/.dotfiles; echo "Linked ~/.dotfiles to $repo"; fi
+  else ln -s "$repo" ~/.dotfiles; echo "Linked ~/.dotfiles to $repo"; fi | paint install
 elif [ "$(cd ~/.dotfiles 2>/dev/null && pwd -P)" != "$repo" ]; then
   die "there is already a .dotfiles in your home folder, but it is not this copy ($repo). Run install.sh from there, or move it away first."
 fi
@@ -126,12 +128,14 @@ done
 install_programs() {
   local answer dir url
   [ -n "$packages$clones" ] || return 0
-  say "Missing programs:"
-  [ -z "$packages" ] || printf '%s\n' "$packages" | sed "s/^/  /; s/\$/  ($manager)/"
-  [ -z "$clones" ] || printf '%s' "$clones" | sed 's/^.*|/  /; s/$/  (GitHub)/'
+  {
+    say "Missing programs:"
+    [ -z "$packages" ] || printf '%s\n' "$packages" | sed "s/^/  /; s/\$/  ($manager)/"
+    [ -z "$clones" ] || printf '%s' "$clones" | sed 's/^.*|/  /; s/$/  (GitHub)/'
+  } | paint install
   [ -z "$dry" ] || return 0
   if [ -n "$links_only" ] || { [ -z "$yes" ] && [ ! -t 0 ]; }; then
-    echo "Not installed. Run ./install.sh in a terminal on this machine to add them."
+    echo "Not installed. Run ./install.sh in a terminal on this machine to add them." | paint install
     return 0
   fi
   if [ -z "$yes" ]; then
@@ -253,10 +257,12 @@ start_receiving() {
 }
 
 install_programs
-link_settings
-start_receiving
-case ${SHELL:-} in
-  */zsh) ;;
-  *) has zsh && say "Your login shell isn't zsh. To change it: chsh -s $(command -v zsh)" ;;
-esac
-if [ -n "$dry" ]; then say "This was a dry run. Nothing was changed."; else say "Done. Open a new terminal, or run: exec zsh"; fi
+{
+  link_settings
+  start_receiving
+  case ${SHELL:-} in
+    */zsh) ;;
+    *) has zsh && say "Your login shell isn't zsh. To change it: chsh -s $(command -v zsh)" ;;
+  esac
+  if [ -n "$dry" ]; then say "This was a dry run. Nothing was changed."; else say "Done. Open a new terminal, or run: exec zsh"; fi
+} | paint install
