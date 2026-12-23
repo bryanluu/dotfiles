@@ -230,6 +230,7 @@ link_settings() {
   # folder. Otherwise, other programs would save their files into the repo
   mkdir -p ~/.ssh
   while IFS= read -r path; do
+    path=${path%%.workflow/*} # link a Mac workflow as one folder, or Automator can't open it
     inside_our_link "$path" || mkdir -p ~/"$(dirname "$path")"
   done < "$tmp/new"
   chmod 700 ~/.ssh

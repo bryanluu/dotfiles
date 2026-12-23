@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=iPhone
+Comment=Send the selected files to the iPhone with Tailscale
+Icon=phone
+Exec=send-via-taildrop iphone %F
+Terminal=false
