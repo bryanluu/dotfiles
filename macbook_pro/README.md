@@ -36,18 +36,3 @@ Host github.com
 ```
 
 Then run `ssh -T git@github.com` in a window on the MacBook and enter the passphrase once. Don't run the `keychain` tool in `.zshrc`: it starts its own agent and asks again.
-
-## AI models
-
-`ask`, `explain` and `draft-commit` use Main Framework's model until this is set up. Install Ollama, among other extras:
-
-```bash
-~/.dotfiles/install.sh --extras
-```
-
-Keep it running in the background, and get the model, about 8 GB:
-
-```bash
-brew services start ollama
-ollama pull gemma4:12b
-```
