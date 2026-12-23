@@ -54,9 +54,13 @@ check_graphics_driver() {
   if driver "$(uname -r)"; then ok "graphics: patched driver in use"; else warn "graphics: this kernel, $(uname -r), has no patched driver"; fi
   # The newest installed kernel is the one that starts next
   next=$(for version in /boot/vmlinuz-*; do echo "${version#/boot/vmlinuz-}"; done | sort -V | tail -1)
-  driver "$next" || warn "graphics: a restart would use kernel $next, without the patched driver"
   new=$(printf '%s\n' "$waiting" | sed -n 's/^Inst linux-image-\([0-9][^ ]*\) .*/\1/p' | tail -1)
-  [ -z "$new" ] || warn "graphics: updating would install kernel $new, without the patched driver"
+  # Only warn about a restart or an update if it would lose the patched driver
+  if driver "$next"; then
+    [ -z "$new" ] || warn "graphics: updating would install kernel $new, without the patched driver"
+  elif driver "$(uname -r)"; then
+    warn "graphics: a restart would use kernel $next, without the patched driver"
+  fi
 }
 
 # ---- Main Framework unlocks its disk by itself only while the Secure Boot
