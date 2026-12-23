@@ -43,14 +43,12 @@ ready() { # machine model
     { echo "it doesn't have $2. Get it there with: ollama pull $2"; return 1; }
 }
 
-# Use the first machine that's ready: this one, Main Framework, then the MacBook
+# Use Main Framework's model if it's ready, as the bigger one there makes fewer
+# mistakes. Otherwise the MacBook's, which also works offline
 choose_model() { # sets machine and model
   local me reason reasons=''
   me=$(this_machine)
-  for machine in "$me" main_framework macbook_pro; do
-    # The iMac is too old for these models
-    [ "$machine" != hcmc_imac ] || continue
-    [ "$machine" != "$me" ] || [ -z "$reasons" ] || continue # already tried
+  for machine in main_framework macbook_pro; do # never the iMac, it's too old
     model=$(model_on "$machine")
     # Cloud models would send the text away
     case $model in *cloud*) echo "$model runs in the cloud, so it isn't used here." >&2; return 1 ;; esac
@@ -77,6 +75,11 @@ $2" --arg text "$3" '{
       options: { temperature: 0, num_ctx: 16384, num_predict: 500 },
       messages: [{ role: "system", content: $system }, { role: "user", content: $text }]
     }' | curl_on "$machine" "-s --max-time 180 -d @- $ollama/api/chat") || { echo "$model took too long, or the connection was lost." >&2; return 1; }
+  # Small models sometimes repeat themselves until they run out of space
+  if printf '%s' "$reply" | jq -e '.done_reason == "length"' > /dev/null 2>&1; then
+    echo "The answer was too long and got cut off. Try asking in another way." >&2
+    [ "$1" != ask.md ] || return 1 # half a command is worse than none
+  fi
   printf '%s' "$reply" | jq -er '.message.content' 2>/dev/null ||
     { echo "Ollama said: $(printf '%s' "$reply" | jq -r '.error // "nothing"' 2>/dev/null)" >&2; return 1; }
 }

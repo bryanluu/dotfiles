@@ -52,13 +52,13 @@ To set up a phone, run `notify --setup iphone` and follow what it says. The topi
 
 ### Small AI models
 
-These use a small AI model through [Ollama](https://ollama.com). If this computer has none, as on the iMac, they use Main Framework's or the MacBook's over SSH, and say so. They're free, and nothing goes to anyone else's computer. They're for simple jobs, and can be wrong.
+These use a small AI model through [Ollama](https://ollama.com): Main Framework's if it can be reached, or else the MacBook's. When that's another computer, they connect over SSH, and say so. They're free, and nothing goes to anyone else's computer. They're for simple jobs, and can be wrong.
 
 - **`ask "find files over 1 GB"`:** puts a command on your prompt. Check it, then press Return to run it. It warns about common commands that change or delete things, but not every one.
 - **`explain 'tar -xzf file.tar.gz'`:** explains a command. Or pipe an error into it: `make 2>&1 | explain`.
 - **`draft-commit`:** drafts a message for your staged changes. `draft-commit | git commit -e -F -` opens it in your editor.
 
-Main Framework uses `gemma4:26b`, and the MacBook the smaller `gemma4:12b`. `DOTFILES_MODEL` chooses another. The instructions they follow are in `shared/local-ai/`, and the gitmoji in `shared/gitmoji.txt`, which Neovim uses too. Add your own there.
+Main Framework uses `gemma4:26b`. The MacBook uses the smaller `gemma4:12b`, which makes more mistakes but needs half the memory. `DOTFILES_MODEL` chooses another. The instructions they follow are in `shared/local-ai/`, and the gitmoji in `shared/gitmoji.txt`, which Neovim uses too. Add your own there.
 
 ## tmux inside tmux
 
