@@ -49,6 +49,6 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - run: dnf install -qy git sudo hostname perl-interpreter findutils
+      - run: dnf install -qy git sudo hostname findutils
       - uses: actions/checkout@v5
       - run: tests/check-install.sh main_framework

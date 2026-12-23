@@ -44,53 +44,61 @@ has() { command -v "$1" > /dev/null 2>&1; }
 [ -f "$repo/$machine/.stow-local-ignore" ] ||
   die "no folder for '$machine' that works with common/. Choose one with --machine NAME."
 echo "Machine: $machine"
-[ "$(cd ~/.dotfiles 2>/dev/null && pwd -P)" = "$repo" ] ||
-  die "the settings expect the repo at ~/.dotfiles, but this is $repo. Move it there, or link it: ln -s $repo ~/.dotfiles"
 
-# ---- Programs. Each line is "what to look for|package": a command or a file
-necessary='stow|stow
+# ---- The settings look for the repo at ~/.dotfiles, so link it there if it's elsewhere
+if [ ! -e ~/.dotfiles ] && [ ! -L ~/.dotfiles ]; then
+  if [ -n "$dry" ]; then echo "It would link ~/.dotfiles to $repo"
+  else ln -s "$repo" ~/.dotfiles; echo "Linked ~/.dotfiles to $repo"; fi
+elif [ "$(cd ~/.dotfiles 2>/dev/null && pwd -P)" != "$repo" ]; then
+  die "there is already a .dotfiles in your home folder, but it is not this copy ($repo). Run install.sh from there, or move it away first."
+fi
+
+# ---- Programs. Each line is "command to look for|package to install"
+if [ "$(uname)" = Darwin ]; then manager=brew
+elif has dnf; then manager=dnf
+elif has apt-get; then manager=apt
+else die "no supported package manager (Homebrew, dnf or apt)"; fi
+
+every_machine='stow|stow
 git|git
 zsh|zsh
 tmux|tmux
-curl|curl'
-bigger=''
-if has brew || [ "$(uname)" = Darwin ]; then
-  manager=brew
-  necessary="$necessary
+curl|curl
+jq|jq'
+
+# "necessary" is for this machine only. "bigger" is offered with --extras
+case $manager in
+  brew) # MacBook. It already has Vim
+    necessary='asdf|asdf
 direnv|direnv
-thefuck|thefuck
-asdf|asdf"
-  bigger='nvim|neovim
-rg|ripgrep
-fd|fd
-ollama|ollama
-jq|jq'
-elif has dnf; then
-  manager=dnf
-  necessary="$necessary
-vim|vim-enhanced
-wl-copy|wl-clipboard
-/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting"
-  bigger='nvim|neovim
-rg|ripgrep
-fd|fd-find
 fzf|fzf
+gh|gh
+thefuck|thefuck'
+    bigger='fd|fd
+nvim|neovim
 ollama|ollama
-jq|jq'
-elif has apt-get; then
-  manager=apt
-  necessary="$necessary
+rg|ripgrep' ;;
+  dnf) # Main Framework
+    necessary='fzf|fzf
+gh|gh
+shellcheck|ShellCheck
+wl-copy|wl-clipboard
+/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting'
+    bigger='fd|fd-find
+nvim|neovim
+ollama|ollama
+rg|ripgrep' ;;
+  apt) # The iMac, which is too old and slow for the bigger ones
+    necessary='keychain|keychain
+notify-send|libnotify-bin
 vim|vim
-xsel|xsel
-/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting"
-  # The iMac is too old and slow for the bigger ones
-  [ "$machine" = hcmc_imac ] && necessary="$necessary
 xcape|xcape
-keychain|keychain
-notify-send|libnotify-bin"
-else
-  die "no supported package manager (Homebrew, dnf or apt)"
-fi
+xsel|xsel
+/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh|zsh-syntax-highlighting'
+    bigger='' ;;
+esac
+necessary="$every_machine
+$necessary"
 
 missing_from() { # list of "check|package" -> packages that aren't there
   local check package
@@ -158,7 +166,7 @@ inside_our_link() {
   parent=$(dirname "$1")
   while [ "$parent" != . ]; do
     if [ -L ~/"$parent" ]; then
-      case $(readlink ~/"$parent") in *dotfiles/*) return 0 ;; esac
+      in_dotfiles "$(readlink ~/"$parent")" && return 0
     fi
     parent=$(dirname "$parent")
   done
@@ -180,14 +188,14 @@ check_links() {
     echo "$path" >> "$tmp/new"
     inside_our_link "$path" && continue
     if [ -L ~/"$path" ]; then
-      case $(readlink ~/"$path") in *dotfiles/*) continue ;; esac # Stow updates its own
+      in_dotfiles "$(readlink ~/"$path")" && continue # Stow updates its own
     elif [ ! -e ~/"$path" ]; then
       continue
     fi
     echo "$path" >> "$tmp/in-the-way"
   done < "$tmp/wanted"
 }
-real() { perl -MCwd=realpath -e 'print realpath(shift) // ""' "$1"; }
+real() { realpath "$1" 2>/dev/null || true; }
 
 dead_links() { # links into the repo whose file is gone
   dotfiles_links | cut -f1 | while IFS= read -r path; do

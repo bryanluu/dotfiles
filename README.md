@@ -17,15 +17,31 @@ The Framework Laptop's folder was removed in December 2026. The tag [`last-with-
 
 ## Install or update
 
-On a new machine, or to bring one up to date:
+On a new machine, get the repo. It can go anywhere, as `install.sh` links it to `~/.dotfiles`:
 
 ```bash
-git clone https://github.com/bryanluu/dotfiles.git ~/.dotfiles   # new machine only
-cd ~/.dotfiles
-./install.sh --dry-run   # shows what it would do, and changes nothing
-./install.sh
-exec zsh
+git clone https://github.com/bryanluu/dotfiles.git ~/.dotfiles
 ```
+
+This works before the machine has an SSH key. GitHub only turned off passwords, which pushing over HTTPS used. So to push from this machine, [add its key to GitHub](https://github.com/settings/keys), then switch to SSH:
+
+```bash
+git -C ~/.dotfiles remote set-url origin git@github.com:bryanluu/dotfiles.git
+```
+
+See what it would do. This changes nothing:
+
+```bash
+~/.dotfiles/install.sh --dry-run
+```
+
+If that looks right, run it:
+
+```bash
+~/.dotfiles/install.sh
+```
+
+Then open a new terminal.
 
 After that, `dotfiles update` does the same and gets the latest changes first. `dotfiles sync` does it for every machine. See [`common/`](common/README.md#dotfiles).
 
@@ -35,28 +51,29 @@ After that, `dotfiles update` does the same and gets the latest changes first. `
 - **Settings:** links `common/` and the machine's own folder with Stow, and removes links to files that are gone from the repo.
 - **Your files:** makes a backup first, and moves anything in the way into it.
 
+**Don't run Stow yourself:** `install.sh` does it, with a backup first. In case you forget, `stow .` in the main folder does nothing, and Stow stops if a file is in the way.
+
 ### Back up and undo
 
+Save a copy of the repo and the settings it touches:
+
 ```bash
-./backup.sh                 # save a copy of the repo and the settings it touches
+./backup.sh
+```
+
+List the backups:
+
+```bash
 ./backup.sh --list
+```
+
+Restore one. It asks first, and keeps what it replaces:
+
+```bash
 ./backup.sh --restore 2026-12-22-230515
 ```
 
-Backups are kept in `~/.local/state/dotfiles/backups`, on that machine only. They leave out private SSH keys. Restoring asks first, and keeps what it replaces.
-
-### Link by hand
-
-`install.sh` runs Stow for you. To do it yourself:
-
-```bash
-cd ~/.dotfiles
-mkdir -p ~/.local/bin ~/.config ~/.claude   # so Stow links the files, not the folders
-stow -nv -t ~ common macbook_pro   # or main_framework, hcmc_imac
-stow -v -t ~ common macbook_pro
-```
-
-If Stow says a file is in the way, move it first.
+Backups are kept in `~/.local/state/dotfiles/backups`, on that machine only. They leave out private SSH keys.
 
 ## Checks
 

@@ -15,12 +15,7 @@ export AGNOSTER_DIR_FG="#1E2D26"
 
 ## Apply
 
-```bash
-cd ~/.dotfiles
-./install.sh --dry-run
-./install.sh
-exec zsh
-```
+See [Install or update](../README.md#install-or-update).
 
 ## Notes
 

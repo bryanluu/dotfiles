@@ -15,12 +15,7 @@ export AGNOSTER_DIR_FG="#1A2400"
 
 ## Apply
 
-```bash
-cd ~/.dotfiles
-./install.sh --dry-run
-./install.sh
-exec zsh
-```
+See [Install or update](../README.md#install-or-update).
 
 ## Machine notes
 
@@ -105,10 +100,9 @@ All but the last show a notification, with the file's name and folder if it was 
 
 ### Set up
 
-Install `xcape`, which tells a tap of Command from holding it, then link the files as above and apply the keys:
+Run `install.sh` first. It links the files, and offers to install `xcape`, which tells a tap of Command from holding it. Then set the shortcuts in Xfce:
 
 ```bash
-sudo apt install xcape   # install.sh offers this too
 set-shortcuts
 ```
 

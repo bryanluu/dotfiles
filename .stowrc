@@ -1,0 +1,3 @@
+# Options for running Stow by hand from this folder. It links into the home folder,
+# not the folder above this one.
+--target=~

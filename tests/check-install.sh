@@ -9,14 +9,18 @@ export HOME; HOME=$(cd ~ && pwd -P) # in Fedora's container, GitHub changes it
 fail() { echo "FAIL  $*"; exit 1; }
 ok() { echo "ok    $*"; }
 
-[ -e ~/.dotfiles ] || ln -s "$PWD" ~/.dotfiles
 sudo git config --system --add safe.directory '*' # GitHub's copy belongs to another user
 printf '# in the way\n' > ~/.tmux.conf
 
 [ "$(uname)" = Darwin ] || ! command -v apt-get > /dev/null || sudo apt-get update -qq
 ./install.sh --machine "$machine" --dry-run
-[ -L ~/.zshrc ] && fail "the dry run changed something"
+{ [ -L ~/.zshrc ] || [ -L ~/.dotfiles ]; } && fail "the dry run changed something"
 ./install.sh --machine "$machine" --yes
+
+[ "$(cd ~/.dotfiles && pwd -P)" = "$(pwd -P)" ] || fail "the repo wasn't linked to ~/.dotfiles"
+ok "the repo is linked to ~/.dotfiles"
+[ -z "$(stow -nv . 2>&1 | grep '^LINK')" ] || fail "stow . in the main folder would link things"
+ok "stow . in the main folder does nothing"
 
 # shellcheck source=../lib/links.sh
 . lib/links.sh
