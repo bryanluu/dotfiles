@@ -19,7 +19,7 @@ See [Install or update](../README.md#install-or-update).
 
 ## Files
 
-- **Send:** in Files, right-click a file, then **Scripts → Send to iPad**, **iMac** or **MacBook Pro**. The menu only shows up while there are scripts in `~/.local/share/nautilus/scripts`.
+- **Send:** in Files, right-click a file, then **Scripts → Send to iPad**, **iPhone**, **iMac** or **MacBook Pro**. The menu only shows up while there are scripts in `~/.local/share/nautilus/scripts`.
 - **Receive:** files sent with Tailscale land in `~/Downloads`. They need this once, so Tailscale works without `sudo`: `sudo tailscale set --operator=$USER`.
 - **Text files:** to open them in Neovim, in a WezTerm window, run this once:
 
