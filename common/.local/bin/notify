@@ -22,8 +22,8 @@ quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
 setup() { # device [topic]
   local device=$1 topic=${2:-}
   case $device in *[!a-z0-9-]*|'') die "use a simple name, such as iphone" ;; esac
-  # Anyone who knows the topic can read it, so it's long and random
-  [ -n "$topic" ] || topic=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+  # Anyone who knows the topic can read it, so it ends in something long and random
+  [ -n "$topic" ] || topic=computer-messages-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
   case $topic in *[!A-Za-z0-9_-]*) die "a topic can only have letters, numbers, - and _" ;; esac
   umask 077
   mkdir -p "$settings"

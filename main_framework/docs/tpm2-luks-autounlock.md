@@ -94,7 +94,7 @@ passphrase on disk for unattended re-authentication).
 
 ### ntfy topic
 
-The actual topic string is a random secret and is **intentionally not
+The actual topic is `boot-alerts-` and a random secret, and is **intentionally not
 committed to this repo** (the repo is public). It lives locally at:
 
 ```
@@ -103,7 +103,7 @@ committed to this repo** (the repo is public). It lives locally at:
 
 To recreate on a fresh install:
 ```bash
-openssl rand -hex 12 | sudo tee /etc/ntfy-topic > /dev/null
+echo "boot-alerts-$(openssl rand -hex 16)" | sudo tee /etc/ntfy-topic > /dev/null
 sudo chmod 600 /etc/ntfy-topic
 ```
 Then subscribe to that exact topic string in the ntfy mobile app

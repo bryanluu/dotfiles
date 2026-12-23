@@ -58,7 +58,7 @@ These use a small AI model through [Ollama](https://ollama.com): Main Framework'
 - **`explain 'tar -xzf file.tar.gz'`:** explains a command. Or pipe an error into it: `make 2>&1 | explain`.
 - **`draft-commit`:** drafts a message for your staged changes. `draft-commit | git commit -e -F -` opens it in your editor.
 
-Main Framework uses `gemma4:26b`. The MacBook uses the smaller `gemma4:12b`, which makes more mistakes but needs half the memory. `DOTFILES_MODEL` chooses another. The instructions they follow are in `shared/local-ai/`, and the gitmoji in `shared/gitmoji.txt`, which Neovim uses too. Add your own there.
+Both use `gemma4:26b`. It needs 16 GB of memory, so the MacBook's own is only the backup. `DOTFILES_MODEL` chooses another. The instructions they follow are in `shared/local-ai/`, and the gitmoji in `shared/gitmoji.txt`, which Neovim uses too. Add your own there.
 
 ## tmux inside tmux
 

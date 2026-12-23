@@ -6,14 +6,8 @@
 prompts=$HOME/.dotfiles/common/shared/local-ai
 ollama=http://127.0.0.1:11434
 
-# Each machine's model: the best one that's quick there. DOTFILES_MODEL overrides it
-model_on() { # machine
-  if [ -n "${DOTFILES_MODEL:-}" ]; then echo "$DOTFILES_MODEL"; return; fi
-  case $1 in
-    main_framework) echo gemma4:26b ;;
-    *) echo gemma4:12b ;;
-  esac
-}
+# The best of the models that are quick on both. DOTFILES_MODEL overrides it
+model=${DOTFILES_MODEL:-gemma4:26b}
 
 # Run curl on a machine, so Ollama there never has to be open to the network. The SSH
 # connection stays open for 10 minutes, as connecting takes longer than the answer
@@ -43,15 +37,14 @@ ready() { # machine model
     { echo "it doesn't have $2. Get it there with: ollama pull $2"; return 1; }
 }
 
-# Use Main Framework's model if it's ready, as the bigger one there makes fewer
-# mistakes. Otherwise the MacBook's, which also works offline
-choose_model() { # sets machine and model
+# Use Main Framework if it's ready, as the model takes half the MacBook's memory.
+# Otherwise the MacBook, which also works offline
+choose_machine() { # sets machine
   local me reason reasons=''
+  # Cloud models would send the text away
+  case $model in *cloud*) echo "$model runs in the cloud, so it isn't used here." >&2; return 1 ;; esac
   me=$(this_machine)
   for machine in main_framework macbook_pro; do # never the iMac, it's too old
-    model=$(model_on "$machine")
-    # Cloud models would send the text away
-    case $model in *cloud*) echo "$model runs in the cloud, so it isn't used here." >&2; return 1 ;; esac
     if reason=$(ready "$machine" "$model"); then
       [ "$machine" = "$me" ] || echo "Using $model on $(printf %s "$machine" | tr _ -)" >&2
       return 0
@@ -63,11 +56,11 @@ choose_model() { # sets machine and model
   return 1
 }
 
-machine='' model=''
+machine=''
 local_ai() { # prompt-file "extra instructions" text -> the reply
   local reply
   command -v jq > /dev/null || { echo "This needs jq. Run ~/.dotfiles/install.sh" >&2; return 1; }
-  choose_model || return 1
+  choose_machine || return 1
   # Temperature 0 gives the most likely answer, and the same one each time
   reply=$(jq -n --arg model "$model" --arg system "$(cat "$prompts/$1")
 $2" --arg text "$3" '{
