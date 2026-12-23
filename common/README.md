@@ -6,7 +6,7 @@ Settings and commands shared by the MacBook Pro, Main Framework and the iMac. Li
 
 There are two kinds of file here:
 
-- **Linked into the home folder by Stow**, because they're the same everywhere: `.vimrc`, the commands in `.local/bin`, and Claude Code's shared instructions and `/draft-commit` in `.claude`.
+- **Linked into the home folder by Stow**, because they're the same everywhere: `.vimrc`, the commands in `.local/bin`, and Claude Code's shared instructions in `.claude`.
 - **Loaded by path**, in `shared/`. Each machine's own `.zshrc`, `.tmux.conf` and `.gitconfig` loads the shared file first, then adds its own colours, paths and extras. This needs the repo at `~/.dotfiles`.
 
 | Shared file | Loaded by |
@@ -36,6 +36,8 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 `update` and `sync` skip a machine that isn't on `main`, or has uncommitted or unpushed work. `sync` can't type passwords, so it lists missing programs instead of installing them.
 
 Main Framework can reach the other two without a passphrase. From the iMac or MacBook, run `ssh-add` first.
+
+Only Main Framework's key has no passphrase: it runs jobs with nobody there to type one, only Bryan uses it, and its disk is encrypted. The iMac's disk isn't, and the family shares it. The MacBook's Keychain remembers the passphrase.
 
 ### `notify` and sending files
 
@@ -89,7 +91,7 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
 - **`.claude/commands/`:** shared commands, such as `/draft-commit`.
-- **One machine only:** put instructions in that machine's `.claude/CLAUDE.md`, and permissions in its `.claude/settings.json`.
+- **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
 
 ## Keep it private
 

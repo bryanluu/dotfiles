@@ -2,9 +2,17 @@
 
 Linked from `common/` in the dotfiles. What only applies to one machine goes in that machine's `.claude/CLAUDE.md`.
 
+## Commands for Bryan to run
+
+- Put each one on its own line in a code block, so it's easy to copy, even in the middle of a message.
+- Never put a dry run or preview in the same block as the real command, as copying the block runs both. This goes for
+  READMEs and pull requests too.
+
 ## Commit messages
 
-- Keep commit message titles at most 50 characters (count any `:gitmoji:` prefix).
+- Keep commit message titles at most 50 characters (count any `:gitmoji:` prefix). For pull request titles, count
+  the ` (#NN)` GitHub adds too.
+- Count with `printf %s "TITLE" | wc -m`, not by eye.
 - If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
 
 ## Chains of pull requests
@@ -14,7 +22,9 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
   ask to turn it on (`gh api -X PATCH repos/OWNER/REPO -F delete_branch_on_merge=true`).
 - Why: GitHub moves the next PR's base to `main` only when it deletes the merged branch itself. If the branch is
   deleted any other way, the next PR is closed. Bryan merges from the GitHub iOS app, where a PR's base can't be changed.
+- Build each branch on the one before, never two on the same base, as they can then conflict.
 - In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
+- Use a merge commit, never a squash. Squashing gives the commits new IDs, so the rest of the chain conflicts.
 
 ## After pull requests are merged
 
@@ -22,8 +32,17 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
   If yes, check later that it was merged into `main` (`git branch -d` refuses unmerged work), then delete it.
 - After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
 
-## Sharing files with Bryan (screenshots, mockups)
+## Sending files to Bryan
 
-- Put files meant for Bryan to look at in a `tmp/` directory at the repo root (or the working directory when
-  not in a repo), never in `/tmp/` or the scratchpad. `tmp/` is ignored in every repo
-  by the shared ignore list, `~/.dotfiles/common/shared/gitignore`.
+- Put files meant for Bryan to look at, such as screenshots and mockups, in a `tmp/` directory at the repo root (or
+  the working directory when not in a repo), never in `/tmp/` or the scratchpad. `tmp/` is ignored in every repo by the
+  shared ignore list, `~/.dotfiles/common/shared/gitignore`.
+- Then check which device Bryan is typing from right now. Not `$SSH_CONNECTION`: it's fixed when the session starts,
+  and Bryan reattaches the same tmux session from different devices. Instead, take the most recently active tmux client
+  (`tmux list-clients -F '#{client_activity} #{client_tty}' | sort -rn | head -1`), find its tty in `who` for the
+  address it came from, and match that to a device in `tailscale status`.
+- If it isn't this computer, send the files there too:
+  - The iPad or iPhone: `send-via-taildrop ipad FILE...`. They land in the Tailscale app's files.
+  - Another computer: `send-via-ssh hcmc-imac FILE...`, by its Tailscale name. They land in `~/Downloads`, in a folder
+    named after this computer.
+- The iMac is a shared family PC, so don't send anything private there without asking.
