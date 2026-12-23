@@ -54,10 +54,6 @@ export PATH="$PATH:/Users/bluu/Library/Application Support/hatch/pythons/3.9/pyt
 # Add Go to PATH
 export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/bluu/.lmstudio/bin"
-# End of LM Studio CLI section
-
 source ~/.dotfiles/common/shared/nvm.zsh
 
 # Over SSH, macOS doesn't say where its SSH agent is, so find it. The key then
