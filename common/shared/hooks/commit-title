@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Git hook: refuses a commit if its title is too long or has no gitmoji from the list.
+# common/shared/gitconfig turns it on, for my own repos on GitHub. It runs next to a
+# project's own hooks, which needs Git 2.54. Older versions ignore it.
+# To skip it once: git commit --no-verify
+set -uo pipefail
+dotfiles=$(cd "$(dirname "$0")/../../.." && pwd -P)
+# shellcheck source=lib/title.sh
+. "$dotfiles/lib/title.sh"
+
+git config remote.origin.url | grep -E 'github\.com[:/]bryanluu/' > /dev/null || exit 0
+# Commits made earlier keep their titles while they're moved around
+for busy in CHERRY_PICK_HEAD rebase-merge rebase-apply; do
+  [ ! -e "$(git rev-parse --git-path $busy)" ] || exit 0
+done
+
+title=$(git stripspace --strip-comments < "$1" | head -1)
+case $title in ''|'Merge '*|'Revert "'*|'fixup! '*|'squash! '*|'amend! '*) exit 0 ;; esac
+
+failed=0
+length=$(title_length "$title")
+if [ "$length" -gt "$title_limit" ]; then
+  echo "The commit title is $length characters. The most is $title_limit, with the gitmoji: $title" >&2
+  failed=1
+fi
+if ! cut -d' ' -f1 "$dotfiles/common/shared/gitmoji.txt" | grep -E '^:.+:$' | grep -Fx -- "${title%% *}" > /dev/null; then
+  echo "The commit title must start with a gitmoji from ~/.dotfiles/common/shared/gitmoji.txt, such as :sparkles:" >&2
+  failed=1
+fi
+exit $failed
