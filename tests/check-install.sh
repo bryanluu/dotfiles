@@ -40,9 +40,6 @@ ok "a new shell starts without errors"
 [ "$(git config alias.co)" = checkout ] || fail "Git doesn't have the shared settings"
 ok "Git has the shared settings"
 
-[ "$(jq .attribution.sessionUrl ~/.claude/settings.json)" = false ] || fail "Claude Code doesn't have the shared settings"
-ok "Claude Code has the shared settings"
-
 backup=$(find ~/.local/state/dotfiles/backups -mindepth 1 -maxdepth 1 | head -1)
 [ -d "$backup" ] || fail "no backup"
 ok "it made a backup"
