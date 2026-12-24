@@ -77,6 +77,8 @@ Two ways to control the inner one:
 
 Vim uses Control+] to follow help links. In tmux, press Control+Space first to send it. Settings: the end of `shared/tmux.conf`.
 
+tmux only reads its settings when it starts. `dotfiles update` and `dotfiles sync --apply` reload them when they've changed, and your sessions stay open. After editing them by hand, press Control+Space, then r.
+
 ## Neovim
 
 The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMac gets the links too, but doesn't have Neovim. Each machine's own folder has:

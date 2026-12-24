@@ -46,6 +46,17 @@ if [ "$mode" = preview ]; then
   exit
 fi
 
+before=$(git rev-parse HEAD)
 [ "$new" = 0 ] || git merge -q --ff-only origin/main || exit 1
 # With no terminal, as over SSH, this links the settings and lists missing programs
-if [ -t 0 ]; then ./install.sh; else ./install.sh < /dev/null; fi || exit 1
+code=0
+if [ -t 0 ]; then ./install.sh; else ./install.sh < /dev/null; fi || code=1
+
+# tmux only reads its settings when it starts, so if they changed, have it read them again.
+# Over SSH, Homebrew's tmux isn't on the PATH
+PATH=$PATH:/opt/homebrew/bin:/usr/local/bin
+if ! git diff --quiet "$before" HEAD -- '*tmux.conf' && tmux list-sessions > /dev/null 2>&1 < /dev/null; then
+  if errors=$(tmux source-file ~/.tmux.conf 2>&1 < /dev/null); then echo "Reloaded tmux's settings"
+  else printf "Couldn't reload tmux's settings:\n%s\n" "$errors" | sed '2,$s/^/  /'; fi | paint install
+fi
+exit $code
