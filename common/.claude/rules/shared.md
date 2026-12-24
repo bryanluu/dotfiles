@@ -13,8 +13,8 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Start commit message titles with a gitmoji from `~/.dotfiles/common/shared/gitmoji.txt`, and keep them at most 50
   characters (count the `:gitmoji:`). For pull request titles, count
   the ` (#NN)` GitHub adds too.
-- Not every title is checked by a hook or on GitHub: commits on the MacBook and iMac aren't, nor are pull requests
-  outside the dotfiles. Count those with `printf %s "TITLE" | wc -m`, not by eye.
+- Not every title is checked by a hook or on GitHub: commits on the iMac aren't, nor are pull requests outside the
+  dotfiles. Count those with `printf %s "TITLE" | wc -m`, not by eye.
 - If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
 
 ## Comments on GitHub

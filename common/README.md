@@ -100,7 +100,7 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 AI models can forget instructions, so two rules also have a hook, in `shared/hooks/`:
 
-- **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. Some projects come with Git hooks of their own, for example to run tests before each commit. Those still run as well: this one is added to them, and doesn't replace them. That needs Git 2.54, so for now it only works on Main Framework. Older versions ignore it.
+- **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. Some projects come with Git hooks of their own, for example to run tests before each commit. Those still run as well: this one is added to them, and doesn't replace them. That needs Git 2.54, which Main Framework and the MacBook (from Homebrew) have. The iMac's is older and ignores it.
 - **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
 
 They catch slips, and can be got around. What really protects things is asking for permission first, and GitHub's rules for `main`.
