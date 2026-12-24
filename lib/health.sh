@@ -45,19 +45,27 @@ fi
 
 # ---- The iMac's Mini DisplayPort output only works with a patched graphics driver
 # (nouveau), and each patched driver only fits one kernel. Its own screen works without.
-# TODO: remove this check once the output works without the patch, either because the
-# fix is in Linux Mint's own kernel, or with a different adapter. See the ticket about
-# the iMac's Mini DisplayPort in Notion.
+# A kernel hook builds it for new kernels, but only for the series its source came from.
+# TODO: remove this check once the fix is in Linux Mint's own kernel. The ticket:
+# https://app.notion.com/p/43ef662020b181ebac96c22aa5d1177d
 check_graphics_driver() {
   local next new version
-  driver() { [ -e "/lib/modules/$1/updates/nouveau.ko" ]; }
+  # Installed by hand in updates/, or built by DKMS in updates/dkms/
+  driver() { modinfo -k "$1" -n nouveau 2>/dev/null | grep "/updates/" > /dev/null; }
+  # Will the hook build it for this kernel?
+  rebuilds() {
+    local only
+    [ -x /etc/kernel/postinst.d/nouveau-imac91 ] || return 1
+    only=$(cat /usr/src/nouveau-imac91-*/dkms.conf 2>/dev/null | sed -n 's/^BUILD_EXCLUSIVE_KERNEL="\(.*\)"/\1/p' | tail -1)
+    [ -n "$only" ] && echo "$1" | grep -E "$only" > /dev/null
+  }
   if driver "$(uname -r)"; then ok "graphics: patched driver in use"; else warn "graphics: this kernel, $(uname -r), has no patched driver"; fi
   # The newest installed kernel is the one that starts next
   next=$(for version in /boot/vmlinuz-*; do echo "${version#/boot/vmlinuz-}"; done | sort -V | tail -1)
   new=$(printf '%s\n' "$waiting" | sed -n 's/^Inst linux-image-\([0-9][^ ]*\) .*/\1/p' | tail -1)
   # Only warn about a restart or an update if it would lose the patched driver
   if driver "$next"; then
-    [ -z "$new" ] || warn "graphics: updating would install kernel $new, without the patched driver"
+    [ -z "$new" ] || rebuilds "$new" || warn "graphics: updating would install kernel $new, without the patched driver"
   elif driver "$(uname -r)"; then
     warn "graphics: a restart would use kernel $next, without the patched driver"
   fi
