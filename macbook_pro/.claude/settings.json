@@ -5,5 +5,20 @@
     "commit": "Generated with Claude Code",
     "sessionUrl": false
   },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(gh *)",
+            "command": "~/.dotfiles/common/shared/hooks/github-label",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "agentPushNotifEnabled": true
 }

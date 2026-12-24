@@ -79,8 +79,9 @@ Backups are kept in `~/.local/state/dotfiles/backups`, on that machine only. The
 
 GitHub runs `tests/` on every pull request, to catch problems before they reach a machine:
 
-- **Script errors:** `shellcheck` on every script, and whether zsh, Git and tmux accept their settings.
+- **Script errors:** `shellcheck` on every script, and whether zsh, Git and tmux accept their settings. It also tries the [hooks](common/README.md#rules-that-are-checked).
+- **Pull request title:** at most 50 characters, with the number GitHub adds.
 - **Leaked secrets:** private keys, tokens and private notes, in every commit. It's a simple net, so still look before you commit.
 - **Install:** runs `install.sh` on a fresh Ubuntu, Fedora and macOS machine, including the programs, then checks the links and starts a shell.
 
-The first two also run here: `tests/check-scripts.sh` (needs `shellcheck`) and `tests/check-secrets.sh`.
+Some also run here: `tests/check-scripts.sh` (needs `shellcheck`), `tests/check-hooks.sh` and `tests/check-secrets.sh`.

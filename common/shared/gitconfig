@@ -19,3 +19,7 @@
 	shove = push -f
 [core]
 	excludesfile = ~/.dotfiles/common/shared/gitignore
+# Checks the title of each commit in my own repos. Needs Git 2.54, older ones ignore it
+[hook "commit-title"]
+	event = commit-msg
+	command = ~/.dotfiles/common/shared/hooks/commit-title

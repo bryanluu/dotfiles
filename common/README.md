@@ -96,6 +96,15 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 - **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions and other settings in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
 - **In both `settings.json` files:** `theme` follows the terminal's light or dark background. `attribution` is what Claude Code adds to its commits (`commit`), and whether it adds a link to the chat (`sessionUrl`). `pr` isn't set, so pull requests get its standard credit line.
 
+## Rules that are checked
+
+AI models can forget instructions, so two rules also have a hook, in `shared/hooks/`:
+
+- **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. It runs next to a project's own hooks, which needs Git 2.54, so for now only on Main Framework. Older versions ignore it.
+- **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
+
+They catch slips, and can be got around. What really protects things is asking for permission first, and GitHub's rules for `main`.
+
 ## Keep it private
 
 This repo is public. Name private notes `something.private.md`, and Git and Stow both skip them.

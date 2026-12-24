@@ -10,7 +10,8 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 
 ## Commit messages
 
-- Keep commit message titles at most 50 characters (count any `:gitmoji:` prefix). For pull request titles, count
+- Start commit message titles with a gitmoji from `~/.dotfiles/common/shared/gitmoji.txt`, and keep them at most 50
+  characters (count the `:gitmoji:`). For pull request titles, count
   the ` (#NN)` GitHub adds too.
 - Count with `printf %s "TITLE" | wc -m`, not by eye.
 - If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
@@ -20,6 +21,11 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Start every comment, reply and review you write on a pull request or issue with a robot, the program and the model
   you are, for example `🤖 **Claude Code (Opus 5.6):**` or `🤖 **Claude Code (Qwen 3.8):**`.
 - Why: they're posted from Bryan's account, so without it they look like Bryan wrote them. Local models can post too.
+
+## Rules that are checked
+
+- Hooks in `~/.dotfiles/common/shared/hooks` refuse commit titles and GitHub comments that break these rules. If one
+  stops you, fix what it says. Never skip it, for example with `--no-verify`, unless Bryan asks.
 
 ## Chains of pull requests
 
