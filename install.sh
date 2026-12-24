@@ -243,6 +243,26 @@ link_settings() {
   echo "Linked. To undo it: $backup/tools/backup.sh --restore $backup"
 }
 
+# Claude Code has one settings file per machine, and writes to it itself. So add the
+# shared settings to it, and leave the rest alone. If both set something, shared wins
+share_claude_settings() {
+  local shared=$repo/common/shared/claude-settings.json mine=~/.claude/settings.json old=~/.local/state/dotfiles/claude-settings.before.json
+  has jq || return 0
+  if [ -s "$mine" ]; then
+    if ! jq -s '.[0] * .[1]' "$mine" "$shared" > "$tmp/claude.json" 2>/dev/null; then
+      say "Couldn't read $mine, so the shared Claude settings weren't added."; return 0
+    fi
+    [ "$(jq -S . "$mine")" != "$(jq -S . "$tmp/claude.json")" ] || return 0
+  else
+    cp "$shared" "$tmp/claude.json"
+  fi
+  if [ -n "$dry" ]; then say "It would add the shared Claude settings to $mine."; return 0; fi
+  mkdir -p ~/.claude "$(dirname "$old")"
+  [ ! -s "$mine" ] || cp "$mine" "$old"
+  cat "$tmp/claude.json" > "$mine" # not mv, as it can be a link into the repo
+  say "Added the shared Claude settings to $mine."
+}
+
 # Receive files sent with Tailscale. The Mac's Tailscale app does it by itself
 start_receiving() {
   [ "$(uname)" = Linux ] && has tailscale && has systemctl || return 0
@@ -259,6 +279,7 @@ start_receiving() {
 install_programs
 {
   link_settings
+  share_claude_settings
   start_receiving
   case ${SHELL:-} in
     */zsh) ;;

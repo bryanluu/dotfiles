@@ -16,6 +16,7 @@ There are two kinds of file here:
 | `shared/tmux.conf` | `.tmux.conf` |
 | `shared/gitconfig` | `.gitconfig` |
 | `shared/gitignore` | `shared/gitconfig`, as the ignore list for every repo |
+| `shared/claude-settings.json` | `install.sh`, which adds it to `~/.claude/settings.json` |
 
 To change something on every machine, edit it here. To change it on one, edit that machine's file: whatever comes after the shared file wins.
 
@@ -89,6 +90,7 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
 - **`.claude/commands/`:** shared commands, such as `/draft-commit`.
+- **`shared/claude-settings.json`:** settings for every machine, such as leaving links to Claude sessions out of commits and pull requests. Claude Code only reads one settings file, and writes to it too, so `install.sh` adds these to each machine's own.
 - **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
 
 ## Keep it private
