@@ -46,8 +46,8 @@ fi
 # ---- The iMac's Mini DisplayPort output only works with a patched graphics driver
 # (nouveau), and each patched driver only fits one kernel. Its own screen works without.
 # A kernel hook builds it for new kernels, but only for the series its source came from.
-# TODO: remove this check once the fix is in Linux Mint's own kernel. See the ticket
-# about the iMac's Mini DisplayPort in Notion.
+# TODO: remove this check once the fix is in Linux Mint's own kernel. The ticket:
+# https://app.notion.com/p/43ef662020b181ebac96c22aa5d1177d
 check_graphics_driver() {
   local next new version
   # Installed by hand in updates/, or built by DKMS in updates/dkms/
