@@ -31,6 +31,7 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 - **`dotfiles update`:** brings the machine you're on up to date: gets the latest from GitHub, runs `./install.sh`, then shows its status. Add `--dry-run` to see what's new first.
 - **`dotfiles sync`:** shows what that would do on every machine. `dotfiles sync --apply` does it. It ends with a summary: which were updated, and which were missed and why.
 - **`dotfiles health`:** disk space, uptime, failed services, waiting updates and the last backup. A `!` marks anything to look at. On the iMac it also checks the patched graphics driver against kernel updates, and on Main Framework whether it's safe to restart from afar.
+- **`dotfiles summary`:** the same in a few lines. `dotfiles summary send` sends it to the iPhone, through `notify`. On Main Framework, `dotfiles summary on` sends it every day at 8:00 in that computer's time zone, and `dotfiles summary off` stops it.
 - **`dotfiles each 'df -h /'`:** runs one command on every machine that's online.
 
 `update` and `sync` skip a machine that isn't on `main`, or has uncommitted or unpushed work. `sync` can't type passwords, so it lists missing programs instead of installing them.

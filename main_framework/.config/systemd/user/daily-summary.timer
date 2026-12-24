@@ -1,0 +1,12 @@
+[Unit]
+Description=The daily summary, turned on and off with "dotfiles summary on" and "off"
+ConditionPathExists=%h/.config/dotfiles/daily-summary-on
+
+[Timer]
+# In this computer's time zone
+OnCalendar=*-*-* 08:00:00
+# If it was off or asleep at 8, send it once it's back
+Persistent=true
+
+[Install]
+WantedBy=timers.target
