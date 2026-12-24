@@ -93,7 +93,11 @@ remember_problems() {
 explain_problem() { # machine problem
   (
     . "$repo/lib/local-ai.sh"
-    local_ai alert.md "The computer: $(nickname "$1")." "$2"
+    # Facts that only apply to this machine are in its own folder
+    facts=$(cat "$repo/$1/alert-facts.md" 2>/dev/null) || true
+    local_ai alert.md "The computer: $(nickname "$1").${facts:+
+Facts about this computer, if they fit:
+$facts}" "$2"
   ) 2>/dev/null | tr '\n' ' ' | cut -c1-400
 }
 
