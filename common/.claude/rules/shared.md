@@ -28,8 +28,10 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 
 ## After pull requests are merged
 
-- When opening a PR, ask whether to delete the local branch (and the GitHub one, if still there) once it's merged.
-  If yes, check later that it was merged into `main` (`git branch -d` refuses unmerged work), then delete it.
+- Always delete the branch once its PR is merged, both the local one and GitHub's if it's still there, unless Bryan says
+  to keep it. Don't ask each time.
+- When opening a PR, say in its description that the branch will be deleted after merging, so Bryan can ask to keep it.
+- Before deleting, check that it was merged into `main`. Use `git branch -d`, which refuses unmerged work, never `-D`.
 - After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
 
 ## Sending files to Bryan
