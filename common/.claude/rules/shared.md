@@ -17,8 +17,9 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 
 ## Comments on GitHub
 
-- Start every comment, reply and review you write on a pull request or issue with `🤖 **Claude:**`. They're posted from
-  Bryan's account, so without it they look like Bryan wrote them.
+- Start every comment, reply and review you write on a pull request or issue with a robot, the program and the model
+  you are, for example `🤖 **Claude Code (Opus 5.6):**` or `🤖 **Claude Code (Qwen 3.8):**`.
+- Why: they're posted from Bryan's account, so without it they look like Bryan wrote them. Local models can post too.
 
 ## Chains of pull requests
 
