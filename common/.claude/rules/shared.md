@@ -15,6 +15,11 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Count with `printf %s "TITLE" | wc -m`, not by eye.
 - If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
 
+## Comments on GitHub
+
+- Start every comment, reply and review you write on a pull request or issue with `🤖 **Claude:**`. They're posted from
+  Bryan's account, so without it they look like Bryan wrote them.
+
 ## Chains of pull requests
 
 - When asked for several PRs where each builds on the one before (stacked PRs), first check that the repo
