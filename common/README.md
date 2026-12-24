@@ -89,7 +89,7 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
 - **`.claude/commands/`:** shared commands, such as `/draft-commit`.
-- **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
+- **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions and other settings in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
 
 ## Keep it private
 

@@ -2,7 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "attribution": {
     "commit": "Generated with Claude Code",
-    "pr": ""
+    "pr": "",
+    "sessionUrl": false
   },
   "permissions": {
     "allow": [
@@ -43,5 +44,6 @@
       "**Org-specific CLIs**: None configured",
       "Routine tools on this machine relevant to the project: playwright (global npm v1.62.1 via nvm, bundled Chromium in ~/.cache/ms-playwright/) for web-app verification; dnf for system packages on Fedora 44; npx/npm for Node toolchain; gh for GitHub API calls"
     ]
-  }
+  },
+  "agentPushNotifEnabled": true
 }
