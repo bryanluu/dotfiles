@@ -1,0 +1,7 @@
+[Unit]
+Description=Send a summary of every computer's health to my iPhone
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dotfiles summary send
+TimeoutStartSec=5min

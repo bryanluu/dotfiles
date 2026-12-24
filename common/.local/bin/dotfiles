@@ -6,6 +6,9 @@
 #   dotfiles sync             show what updating every machine would do
 #   dotfiles sync --apply     update every machine that's ready
 #   dotfiles health           disk space, services, updates and backups
+#   dotfiles summary          the same, short. "send" sends it to my iPhone
+#   dotfiles summary on       send it every day at 8:00. "off" stops it
+#   dotfiles alerts on        tell my iPhone about new problems. "off" stops it
 #   dotfiles each 'COMMAND'   run a command on every machine that's online
 #
 # The other machines are reached over SSH, by their Tailscale names.
@@ -16,6 +19,8 @@ repo=$(cd ~/.dotfiles && pwd -P)
 . "$repo/lib/machines.sh"
 # shellcheck source=../../../lib/paint.sh
 . "$repo/lib/paint.sh"
+# shellcheck source=../../../lib/reports.sh
+. "$repo/lib/reports.sh"
 me=$(this_machine)
 github=https://github.com/bryanluu/dotfiles.git
 
@@ -44,10 +49,10 @@ explain_ssh_error() { # file with the errors
   esac
 }
 
-# Run the same script on every machine at once, then show the results in order
-on_every_machine() { # kind-of-output script-file arguments...
-  local kind=$1 script=$2 machine code failed=0
-  shift 2
+# Run the same script on every machine at once. The results go in $tmp
+ask_every_machine() { # script-file arguments...
+  local script=$1 machine code
+  shift
   if [ -t 1 ] && colour_on; then printf '\033[2mAsking every machine...\033[0m'; fi
   for machine in $(all_machines "$repo"); do
     {
@@ -58,6 +63,13 @@ on_every_machine() { # kind-of-output script-file arguments...
   done
   wait
   if [ -t 1 ] && colour_on; then printf '\r\033[K'; fi
+}
+
+# The same, then show the results in order
+on_every_machine() { # kind-of-output script-file arguments...
+  local kind=$1 machine code failed=0
+  shift
+  ask_every_machine "$@"
   for machine in $(all_machines "$repo"); do
     code=$(cat "$tmp/$machine.code")
     machine_title "$repo" "$machine" "$([ "$machine" = "$me" ] && echo 'this machine')"
@@ -140,6 +152,41 @@ case $command in
   health)
     cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
     on_every_machine health "$tmp/script" ;;
+  summary)
+    case ${1:-} in
+      ''|send) ;;
+      on) switch_timer daily-summary on; echo "On: it goes to your iPhone every day at 8:00."; exit ;;
+      off) switch_timer daily-summary off; echo "Off. To turn it on again: dotfiles summary on"; exit ;;
+      *) echo "usage: dotfiles summary [send|on|off]" >&2; exit 2 ;;
+    esac
+    cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
+    ask_every_machine "$tmp/script"
+    health_report > "$tmp/report"
+    if [ "${1:-}" = send ]; then
+      "$repo/common/.local/bin/notify" iphone --title "$(head -1 "$tmp/report")" "$(tail -n +2 "$tmp/report")"
+    else
+      cat "$tmp/report"
+      echo
+      if timer_is_on daily-summary; then echo "It goes to your iPhone every day at 8:00. To stop: dotfiles summary off"
+      else echo "It isn't sent daily from this computer. To turn that on, on Main Framework: dotfiles summary on"; fi
+    fi ;;
+  alerts)
+    case ${1:-} in
+      check|on) ;;
+      off) switch_timer health-alerts off; echo "Off. To turn them on again: dotfiles alerts on"; exit ;;
+      '')
+        if timer_is_on health-alerts; then echo "On: new problems go to your iPhone, checked every hour from 8:15 to 22:15."
+        else echo "Off on this computer. To turn them on, on Main Framework: dotfiles alerts on"; fi
+        exit ;;
+      *) echo "usage: dotfiles alerts [check|on|off]" >&2; exit 2 ;;
+    esac
+    [ "$1" != on ] || switch_timer health-alerts on
+    cat "$repo/lib/machines.sh" "$repo/lib/health.sh" > "$tmp/script"
+    ask_every_machine "$tmp/script"
+    if [ "$1" = check ]; then send_alerts; exit; fi
+    current_problems | tee "$tmp/problems" | remember_problems
+    echo "On: new problems go to your iPhone, checked every hour from 8:15 to 22:15."
+    [ ! -s "$tmp/problems" ] || { echo "Already there, so no alert for these:"; sed 's/^[^|]*|/  /' "$tmp/problems"; } ;;
   each)
     [ $# -gt 0 ] || { echo "usage: dotfiles each 'COMMAND'" >&2; exit 2; }
     # Over SSH, my own commands and Homebrew's aren't on the PATH
