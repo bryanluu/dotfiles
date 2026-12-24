@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Open this computer's OpenCode sessions on a phone or tablet, over Tailscale only.
+#
+#   opencode-phone         a sign-in link and QR code. It works once, for 5 minutes
+#   opencode-phone off     stop phones and other computers from reaching it
+#   opencode-phone reset   sign every device out, such as after losing a phone
+#
+# To install OpenCode, or update it:
+#   npm install --global --prefix ~/.local @opencode/cli
+set -euo pipefail
+
+port=8444 # 443 is public (Funnel), so never use that one
+die() { echo "opencode-phone: $*" >&2; exit 1; }
+command -v opencode > /dev/null || die "OpenCode isn't installed. Run: npm install --global --prefix ~/.local @opencode/cli"
+
+case ${1:-} in
+  '') ;;
+  off)
+    tailscale serve --https=$port off
+    echo "Off. OpenCode still works on this computer. To turn it on again: opencode-phone"
+    exit ;;
+  reset)
+    # Not shown, as only sign-in links are needed
+    opencode service set password "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')" > /dev/null
+    systemctl --user restart opencode
+    echo "Every device is signed out. For a new link: opencode-phone"
+    exit ;;
+  *) sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; [ "$1" = --help ] || [ "$1" = -h ]; exit ;;
+esac
+
+systemctl --user --quiet is-enabled opencode 2>/dev/null || { systemctl --user daemon-reload; systemctl --user --quiet enable opencode; }
+systemctl --user start opencode
+local_url=$(opencode service start | grep -oE 'http://127\.0\.0\.1:[0-9]+' | head -1)
+[ -n "$local_url" ] || die "its server didn't start. Look at: opencode service status"
+name=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+[ -n "$name" ] || die "Tailscale isn't connected"
+tailscale serve --bg --https=$port "$local_url" > /dev/null
+# "serve" can't make a port public by itself, but check, as this one can run commands
+if tailscale serve status --json | jq -e --arg at "$name:$port" '.AllowFunnel[$at] == true' > /dev/null; then
+  tailscale serve --https=$port off
+  die "port $port is open to the internet, so it's off now. Look at: tailscale funnel status"
+fi
+opencode pair --url "https://$name:$port"

@@ -13,3 +13,5 @@ tmp/
 # The shared ignore list (common/shared/gitignore) skips CLAUDE.md in every
 # repo, but here it's a file we want to keep
 !CLAUDE.md
+# OpenCode keeps its password here
+main_framework/.config/opencode/service.json

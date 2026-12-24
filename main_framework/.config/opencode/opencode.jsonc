@@ -1,0 +1,20 @@
+// OpenCode, a coding agent for my own models. See "OpenCode" in main_framework/README.md.
+// Its password is in service.json next to this file, which must never be committed.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/gemma4:26b",
+
+  // Only models on this computer. This can't be undone by a project's own settings
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" }
+  ],
+  "share": "disabled",
+
+  // Without these, it runs commands and changes files without asking
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ]
+}
