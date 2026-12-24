@@ -1,0 +1,10 @@
+[Unit]
+Description=The health alerts, turned on and off with "dotfiles alerts on" and "off"
+ConditionPathExists=%h/.config/dotfiles/health-alerts-on
+
+[Timer]
+# Every hour from 8:15 to 22:15, in this computer's time zone
+OnCalendar=*-*-* 08..22:15:00
+
+[Install]
+WantedBy=timers.target

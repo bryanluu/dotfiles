@@ -1,0 +1,7 @@
+[Unit]
+Description=Tell my iPhone about new problems on any of the computers
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dotfiles alerts check
+TimeoutStartSec=10min
