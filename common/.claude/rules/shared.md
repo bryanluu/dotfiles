@@ -43,18 +43,35 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
   `gh api -X PATCH repos/OWNER/REPO -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false`.
   Rebase merging also gives commits new IDs. Say so in each PR's notes.
 - Why: the iOS app offers whichever methods the repo allows, and a note in the PR is easy to miss when merging.
-- After each PR in the chain merges, look at the next one's checks. GitHub moving its base to `main` doesn't start
-  `pull_request` workflows, so required checks can stay missing and block it. If it shows no checks, close and reopen
-  it (`gh pr close N && gh pr reopen N`). Don't push an empty commit or merge `main` into it just for that, as every
-  commit in a chain lands on `main`.
+- Checks must run on every PR, not only those into `main`: use `pull_request:` with no `branches:` filter. With one,
+  the later PRs in a chain get no checks, not even once GitHub moves their base to `main`, and required checks block
+  them. If a PR has none, close and reopen it (`gh pr close N && gh pr reopen N`) once its base is `main`, rather than
+  adding a commit.
 - Once the last PR in the chain merges, put the settings back as they were, and tell Bryan.
+
+## Watching for merges
+
+- After opening a PR, watch it until it's merged or closed, unless Bryan says to wait. Don't make Bryan tell you.
+- In Claude Code, run this with the Bash tool's `run_in_background`. It costs nothing while waiting, and wakes the
+  session when it ends. (Monitor stops after 30 minutes.)
+
+  ```sh
+  until state=$(gh pr view N -R OWNER/REPO --json state -q .state) && [ "$state" != OPEN ]; do sleep 60; done; echo "#N is $state"
+  ```
+
+- If it's `MERGED`, do the steps below and any the project has, then tell Bryan. If it's `CLOSED`, change nothing and ask.
+- In a chain, watch only the next PR to merge, then the one after it.
+- The watch ends with the session. When one is resumed, check its PRs and start watching the open ones again.
 
 ## After pull requests are merged
 
 - Always delete the branch once its PR is merged, both the local one and GitHub's if it's still there, unless Bryan says
   to keep it. Don't ask each time.
 - When opening a PR, say in its description that the branch will be deleted after merging, so Bryan can ask to keep it.
-- Before deleting, check that it was merged into `main`. Use `git branch -d`, which refuses unmerged work, never `-D`.
+- Before deleting, check that it was merged into `main`. Use `git branch -d`, which refuses unmerged work.
+- `-d` also refuses when the work reached `main` as new commits, for example from a squash or a PR that was split up.
+  Then use `-D`, and delete GitHub's copy too, without asking, but only if nothing would be lost:
+  `git fetch && git diff --quiet BRANCH origin/main` succeeds, so the files are the same. If they differ, ask.
 - After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
 
 ## Sending files to Bryan
