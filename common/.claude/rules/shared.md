@@ -68,7 +68,10 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Always delete the branch once its PR is merged, both the local one and GitHub's if it's still there, unless Bryan says
   to keep it. Don't ask each time.
 - When opening a PR, say in its description that the branch will be deleted after merging, so Bryan can ask to keep it.
-- Before deleting, check that it was merged into `main`. Use `git branch -d`, which refuses unmerged work, never `-D`.
+- Before deleting, check that it was merged into `main`. Use `git branch -d`, which refuses unmerged work.
+- `-d` also refuses when the work reached `main` as new commits, for example from a squash or a PR that was split up.
+  Then use `-D`, and delete GitHub's copy too, without asking, but only if nothing would be lost:
+  `git fetch && git diff --quiet BRANCH origin/main` succeeds, so the files are the same. If they differ, ask.
 - After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
 
 ## Sending files to Bryan
