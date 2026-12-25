@@ -1,12 +1,12 @@
-name: Mac check
+name: macOS check
 
-# Only runs by hand, as GitHub often has no Mac free and then cancels it:
-# gh workflow run mac.yml --ref BRANCH
+# Only runs by hand, as GitHub often has no macOS machine free and then cancels it:
+# gh workflow run macos.yml --ref BRANCH
 on:
   workflow_dispatch:
 
 concurrency:
-  group: mac-${{ github.ref }}
+  group: macos-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
