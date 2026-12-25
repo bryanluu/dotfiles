@@ -1,0 +1,13 @@
+[Unit]
+Description=OpenCode's server, so its sessions can be opened from my phone
+After=network-online.target
+
+[Service]
+# It runs in the background by itself, on 127.0.0.1 only, and the terminal uses it too
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=%h/.local/bin/opencode service start
+ExecStop=%h/.local/bin/opencode service stop
+
+[Install]
+WantedBy=default.target
