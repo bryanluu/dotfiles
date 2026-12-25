@@ -1,0 +1,22 @@
+name: macOS check
+
+# Only runs by hand, as GitHub often has no macOS machine free and then cancels it:
+# gh workflow run macos.yml --ref BRANCH
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read # it can't change anything in the repo
+
+jobs:
+  install:
+    name: Install on macbook_pro
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: tests/check-install.sh macbook_pro
