@@ -18,6 +18,31 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(gh pr create *)",
+            "command": "~/.dotfiles/common/shared/hooks/watch-reminder",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/common/shared/hooks/watch-reminder",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "permissions": {
