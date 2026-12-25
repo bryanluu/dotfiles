@@ -96,12 +96,24 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 - **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions and other settings in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
 - **In both `settings.json` files:** `theme` follows the terminal's light or dark background. `attribution` is what Claude Code adds to its commits (`commit`), and whether it adds a link to the chat (`sessionUrl`). `pr` isn't set, so pull requests get its standard credit line.
 
+## Reviews and merges
+
+Claude notices what I do on its pull requests, so I don't have to tell it. It runs `watch-pr` in the background, which asks GitHub once a minute, and wakes it up when I:
+
+- **Comment or submit a review:** it addresses the comments, replies and pushes. It waits for 2 quiet minutes first, in case I write more. While a review is started but not submitted, it waits for that, or for 30 minutes without new comments.
+- **Merge:** it cleans up.
+- **Close without merging:** it changes nothing, and asks.
+
+Only comments from my own account count, and not those that start with a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
+
 ## Rules that are checked
 
 AI models can forget instructions, so two rules also have a hook, in `shared/hooks/`:
 
 - **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. Some projects come with Git hooks of their own, for example to run tests before each commit. Those still run as well: this one is added to them, and doesn't replace them. That needs Git 2.54, which Main Framework and the MacBook (from Homebrew) have. The iMac's is older and ignores it.
 - **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
+
+A third one, **`watch-reminder`**, refuses nothing. It tells Claude Code to start `watch-pr` after opening a pull request, or when a session is resumed.
 
 They catch slips, and can be got around. What really protects things is asking for permission first, and GitHub's rules for `main`.
 

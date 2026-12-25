@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Claude Code hook, for any model: after it opens a pull request, says how to watch it for
+# reviews and merges. Also when a session is resumed, as its watches ended with it.
+# Each machine's .claude/settings.json turns it on.
+set -uo pipefail
+input=$(cat)
+event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty') || exit 0
+case $event in
+  PostToolUse)
+    urls=$(printf '%s' "$input" | jq -r '.tool_response | if type == "object" then .stdout // "" else tostring end' |
+      grep -oE 'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+' | sort -u)
+    [ -n "$urls" ] || exit 0
+    say="Unless Bryan said to wait, watch each new pull request now, so you notice reviews and the merge. Run one command for each with the Bash tool's run_in_background:
+$(printf '%s\n' "$urls" | sed 's/^/watch-pr /')" ;;
+  SessionStart)
+    say="This session was resumed, so any watch-pr it was running has ended. If it opened pull requests that are still open, start watching them again in the background: watch-pr N OWNER/REPO" ;;
+  *) exit 0 ;;
+esac
+jq -n --arg event "$event" --arg say "$say" '{hookSpecificOutput: {hookEventName: $event, additionalContext: $say}}'
