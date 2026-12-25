@@ -7,6 +7,10 @@ input=$(cat)
 event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty') || exit 0
 case $event in
   PostToolUse)
+    # Claude Code also runs this after commands it can't split up, so check it was opened.
+    # At the start of a command, so text that only mentions it doesn't count
+    start='(^|[;&|({`])[[:space:]]*((then|do|else|!|[A-Za-z_]+=[^[:space:]]*)[[:space:]]+)*'
+    printf '%s' "$input" | jq -r '.tool_input.command // empty' | grep -E "${start}gh +pr +create" > /dev/null || exit 0
     urls=$(printf '%s' "$input" | jq -r '.tool_response | if type == "object" then .stdout // "" else tostring end' |
       grep -oE 'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+' | sort -u)
     [ -n "$urls" ] || exit 0
