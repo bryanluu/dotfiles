@@ -68,7 +68,17 @@ hook() { # what-it-is input text-it-should-say, or nothing
   if { [ -z "$3" ] && [ -z "$out" ]; } || { [ -n "$3" ] && [[ $out == *"$3"* ]]; }; then echo "ok    hook: $1"
   else echo "FAIL  hook: $1 (got: $out)"; failed=1; fi
 }
-hook "a new pull request" '{"hook_event_name":"PostToolUse","tool_response":{"stdout":"remote: x\nhttps://github.com/o/r/pull/12\n"}}' "watch-pr https://github.com/o/r/pull/12"
-hook "none was opened" '{"hook_event_name":"PostToolUse","tool_response":{"stdout":"remote: https://github.com/o/r/pull/new/x"}}' ""
+ran() { # command, which printed a pull request's address
+  jq -nc --arg command "$1" '{hook_event_name: "PostToolUse", tool_input: {command: $command},
+    tool_response: {stdout: "remote: x\nhttps://github.com/o/r/pull/12\n"}}'
+}
+# shellcheck disable=SC2016 # they're meant to stay as they are
+{
+hook "a new pull request" "$(ran 'git push && gh pr create --title x')" "watch-pr https://github.com/o/r/pull/12"
+hook "opened inside a variable" "$(ran $'cd x\nurl=$(gh pr create --title x)')" "watch-pr https://github.com/o/r/pull/12"
+hook "one was only edited" "$(ran 'T="x"; gh pr edit 12 --title "$T"')" ""
+hook "only mentioned" "$(ran 'git commit -m "About gh pr create"; gh pr view 12')" ""
+hook "none was opened" '{"hook_event_name":"PostToolUse","tool_input":{"command":"gh pr create"},"tool_response":{"stdout":"remote: https://github.com/o/r/pull/new/x"}}' ""
 hook "a resumed session" '{"hook_event_name":"SessionStart","source":"resume"}' "watch-pr N OWNER/REPO"
+}
 exit $failed
