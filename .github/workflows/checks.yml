@@ -33,17 +33,11 @@ jobs:
       - run: tests/check-secrets.sh
 
   install:
-    name: Install on ${{ matrix.machine }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { machine: hcmc_imac, os: ubuntu-24.04 } # what the iMac's Linux Mint 22 is based on
-          - { machine: macbook_pro, os: macos-latest }
+    name: Install on hcmc_imac
+    runs-on: ubuntu-24.04 # what the iMac's Linux Mint 22 is based on
     steps:
       - uses: actions/checkout@v5
-      - run: tests/check-install.sh ${{ matrix.machine }}
+      - run: tests/check-install.sh hcmc_imac
 
   install-fedora:
     name: Install on main_framework

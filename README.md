@@ -82,6 +82,7 @@ GitHub runs `tests/` on every pull request, to catch problems before they reach 
 - **Script errors:** `shellcheck` on every script, and whether zsh, Git and tmux accept their settings. It also tries the [hooks](common/README.md#rules-that-are-checked).
 - **Pull request title:** at most 50 characters, with the number GitHub adds.
 - **Leaked secrets:** private keys, tokens and private notes, in every commit. It's a simple net, so still look before you commit.
-- **Install:** runs `install.sh` on a fresh Ubuntu, Fedora and macOS machine, including the programs, then checks the links and starts a shell.
+- **Install:** runs `install.sh` on a fresh Ubuntu and Fedora machine, including the programs, then checks the links and starts a shell.
+- **Install on a Mac:** the same on macOS, but only when started by hand, as GitHub often has no Mac free. Worth doing after changing `install.sh`, `lib/` or `macbook_pro/`: `gh workflow run mac.yml --ref BRANCH`, or on GitHub, Actions > Mac check > Run workflow.
 
 Some also run here: `tests/check-scripts.sh` (needs `shellcheck`), `tests/check-hooks.sh` and `tests/check-secrets.sh`.
