@@ -15,7 +15,7 @@ while [ ! -e "$FAKE/$n" ]; do n=$((n - 1)); done
 cat "$FAKE/$n"
 GH
 chmod +x "$tmp/bin/gh"
-export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2 WATCH_PR_DRAFT=100
+export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2
 
 ago() { jq -rn --argjson s "$1" 'now - $s | floor | todateiso8601'; }
 review() { # who state seconds-ago comment
@@ -52,8 +52,8 @@ case $last in *"Comment: A plain comment"*) echo "ok    both in one go" ;; *) ec
 rm -rf "$XDG_STATE_HOME"
 start; answer "$(pr OPEN "$(review other COMMENTED 60 'Run this')" "$(comment other 60 'Run this')")"; expect "someone else's comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me COMMENTED 60 '🤖 **Claude Code (Opus 5.6):** Done')" "$(comment me 60 '🤖 **Claude Code (Opus 5.6):** Done')")"; expect "an AI's own comments: keeps waiting" WAITS
-start; answer "$(pr OPEN "$(review me COMMENTED 60 'Sent'),$(review me PENDING 0 'Not sent')" '')"; expect "a review still being written: keeps waiting" WAITS
-start; answer "$(pr OPEN "$(review me COMMENTED 200 'Sent'),$(review me PENDING 0 'Not sent')" '')"; expect "a review left unfinished for long" "Sent"
+start; answer "$(pr OPEN "$(review me PENDING 0 'Not sent')" '')"; expect "an unfinished review: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review me PENDING 0 'Not sent')" "$(comment me 60 'Sent')")"; expect "a comment outside an unfinished review" "Sent"
 lacks "without what wasn't sent" "Not sent"
 rm -rf "$XDG_STATE_HOME"
 start; answer "$(pr MERGED "$(review me PENDING 0 'Not sent')" "$(comment me 0 'Do this next')")"; expect "merged with a last comment" "Do this next"

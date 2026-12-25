@@ -6,8 +6,8 @@
 #
 # Only comments from my own GitHub account count, so nobody else can give Claude orders.
 # Those starting with a robot are an AI's, and don't count either.
-# It waits for 2 quiet minutes, in case I write more. While a review is started but not
-# submitted, it waits until it is, or for 30 quiet minutes in case I forgot about it.
+# It waits for 2 quiet minutes, in case I write more. Comments in a review I haven't
+# submitted yet are ignored until I do, and don't hold up the others.
 set -uo pipefail
 usage() { echo "usage: watch-pr https://github.com/OWNER/REPO/pull/N, or watch-pr N OWNER/REPO" >&2; exit 2; }
 case $# in
@@ -16,7 +16,7 @@ case $# in
   *) usage ;;
 esac
 [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $number =~ ^[0-9]+$ ]] || usage
-every=${WATCH_PR_EVERY:-60} quiet=${WATCH_PR_QUIET:-120} draft=${WATCH_PR_DRAFT:-1800}
+every=${WATCH_PR_EVERY:-60} quiet=${WATCH_PR_QUIET:-120}
 
 # What has already been reported, so it's only said once
 seen_file=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/watch-pr/${repo/\//_}_$number
@@ -37,16 +37,14 @@ query='query($owner: String!, $name: String!, $number: Int!) {
 read_it='
   def mine: (.body // "") | test("\\S") and (test("^\\s*🤖") | not);
   .data.viewer.login as $me | .data.repository.pullRequest | .state as $state
-  | [.reviews.nodes[] | select(.author.login == $me)] as $reviews
-  | ([ $reviews[] | select(.state != "PENDING") | .submittedAt as $at
+  | ([ .reviews.nodes[] | select(.author.login == $me and .state != "PENDING") | .submittedAt as $at
        | (select(mine) | {at: $at, text: "Review: \(.body)"}),
          (.comments.nodes[] | select(mine) | {at: $at,
            text: "On \(.path)\(if .line then ":\(.line)" else "" end) (comment \(.databaseId)): \(.body)"}) ]
    + [ .comments.nodes[] | select(.author.login == $me) | select(mine)
        | {at: .createdAt, text: "Comment: \(.body)"} ]
    | map(select(.at > $seen)) | sort_by(.at)) as $new
-  | (if any($reviews[]; .state == "PENDING") then $draft else $quiet end) as $wait
-  | if $state != "OPEN" or (($new | length) > 0 and now - ($new[-1].at | fromdateiso8601) >= $wait)
+  | if $state != "OPEN" or (($new | length) > 0 and now - ($new[-1].at | fromdateiso8601) >= $quiet)
     then {state: $state, seen: ($new[-1].at // $seen), text: ($new | map("- [\(.at)] \(.text)") | join("\n"))}
     else empty end'
 
@@ -54,7 +52,7 @@ tries=0
 while :; do
   seen=$(cat "$seen_file" 2>/dev/null) || seen=
   if answer=$(gh api graphql -F owner="${repo%/*}" -F name="${repo#*/}" -F number="$number" -f query="$query" 2>&1) &&
-    news=$(printf '%s' "$answer" | jq -c --arg seen "$seen" --argjson quiet "$quiet" --argjson draft "$draft" "$read_it" 2>&1); then
+    news=$(printf '%s' "$answer" | jq -c --arg seen "$seen" --argjson quiet "$quiet" "$read_it" 2>&1); then
     tries=1
     [ -z "$news" ] || break
   elif [ "$tries" = 0 ]; then

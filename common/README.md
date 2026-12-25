@@ -100,7 +100,7 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 Claude notices what I do on its pull requests, so I don't have to tell it. It runs `watch-pr` in the background, which asks GitHub once a minute, and wakes it up when I:
 
-- **Comment or submit a review:** it addresses the comments, replies and pushes. It waits for 2 quiet minutes first, in case I write more. While a review is started but not submitted, it waits for that, or for 30 minutes without new comments.
+- **Comment or submit a review:** it addresses the comments, replies and pushes. It waits for 2 quiet minutes first, in case I write more. Comments in a review I haven't submitted yet don't count until I do, and don't hold up others outside it.
 - **Merge:** it cleans up.
 - **Close without merging:** it changes nothing, and asks.
 
