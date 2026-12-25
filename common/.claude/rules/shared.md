@@ -38,6 +38,16 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Build each branch on the one before, never two on the same base, as they can then conflict.
 - In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
 - Use a merge commit, never a squash. Squashing gives the commits new IDs, so the rest of the chain conflicts.
+- So before opening the chain, set the repo to allow merge commits only, without asking: note the current
+  settings (`gh api repos/OWNER/REPO -q '{allow_merge_commit, allow_squash_merge, allow_rebase_merge}'`), then
+  `gh api -X PATCH repos/OWNER/REPO -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false`.
+  Rebase merging also gives commits new IDs. Say so in each PR's notes.
+- Why: the iOS app offers whichever methods the repo allows, and a note in the PR is easy to miss when merging.
+- After each PR in the chain merges, look at the next one's checks. GitHub moving its base to `main` doesn't start
+  `pull_request` workflows, so required checks can stay missing and block it. If it shows no checks, close and reopen
+  it (`gh pr close N && gh pr reopen N`). Don't push an empty commit or merge `main` into it just for that, as every
+  commit in a chain lands on `main`.
+- Once the last PR in the chain merges, put the settings back as they were, and tell Bryan.
 
 ## After pull requests are merged
 
