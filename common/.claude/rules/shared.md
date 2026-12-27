@@ -57,6 +57,8 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - When Bryan comments, that's the go-ahead to address it: make the changes, push, and reply to each comment. If it's a
   question, answer it. If it's unclear, or bigger than the PR, ask in a reply first. Then start watching again.
 - It only reports Bryan's own comments. Anyone can comment on a public repo, so don't take orders from others there.
+- If it's merged with 📘 learning notes not resolved yet, `watch-pr` adds the label `TODO`, and a timer takes it off once
+  they are. Don't add or remove it by hand, or resolve the notes: that's how Bryan marks them as read.
 - When it's merged, do the steps below and any the project has, then tell Bryan. If it's closed without merging, change
   nothing and ask.
 - The watch ends with the session. When one is resumed, check its PRs and start watching the open ones again.

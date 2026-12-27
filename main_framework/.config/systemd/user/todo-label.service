@@ -1,0 +1,7 @@
+[Unit]
+Description=Take the TODO label off merged pull requests once I've read their notes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/watch-pr --todo
+TimeoutStartSec=2min

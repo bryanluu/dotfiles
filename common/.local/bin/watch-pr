@@ -3,15 +3,48 @@
 # what happened. Claude Code runs it in the background, and wakes up when it ends.
 # Usage: watch-pr https://github.com/OWNER/REPO/pull/N
 #        watch-pr N OWNER/REPO
+#        watch-pr --todo    take the TODO label off merged pull requests I've caught up on
 #
 # Only comments from my own GitHub account count, so nobody else can give Claude orders.
 # Those starting with a robot are an AI's, and don't count either.
 # It waits for 2 quiet minutes, in case I write more. Comments in a review I haven't
 # submitted yet are ignored until I do, and don't hold up the others.
+#
+# Claude's learning notes are review comments with a 📘. If I merge before resolving them
+# all, it adds the label TODO. A timer on Main Framework, todo-label, runs --todo to take
+# it off once they're resolved, as that can be days later with no session open.
 set -uo pipefail
-usage() { echo "usage: watch-pr https://github.com/OWNER/REPO/pull/N, or watch-pr N OWNER/REPO" >&2; exit 2; }
+usage() { echo "usage: watch-pr https://github.com/OWNER/REPO/pull/N, watch-pr N OWNER/REPO, or watch-pr --todo" >&2; exit 2; }
+
+# shellcheck disable=SC2016 # these are GraphQL's and jq's variables
+threads='reviewThreads(first: 100) { pageInfo { hasNextPage }
+  nodes { isResolved comments(first: 1) { nodes { author { login } body } } } }'
+# The learning notes on a pull request, only from my account, which Claude uses too
+# shellcheck disable=SC2016
+notes='def notes($me): [ .reviewThreads.nodes[] | select(.comments.nodes[0]
+  | .author.login == $me and ((.body // "") | contains("📘"))) ];'
+
+# Leaves the label where there are no notes, as it wasn't added for them
+catch_up() {
+  local answer done_with url failed=0
+  # shellcheck disable=SC2016
+  answer=$(gh api graphql -f query='query { viewer { login }
+    search(query: "is:pr is:merged label:TODO user:@me", type: ISSUE, first: 100) {
+      nodes { ... on PullRequest { url '"$threads"' } } } }' 2>&1) &&
+    done_with=$(printf '%s' "$answer" | jq -r "$notes"' .data.viewer.login as $me | .data.search.nodes[]
+      | select(.reviewThreads.pageInfo.hasNextPage | not)
+      | select(notes($me) | length > 0 and all(.isResolved)) | .url' 2>&1) ||
+    { printf 'watch-pr: could not look for the TODO label: %s\n' "$answer" >&2; return 1; }
+  for url in $done_with; do
+    if gh pr edit "$url" --remove-label TODO > /dev/null; then echo "Took TODO off $url: every 📘 note is resolved."
+    else echo "watch-pr: could not take TODO off $url" >&2; failed=1; fi
+  done
+  return $failed
+}
+
 case $# in
-  1) repo=${1#https://github.com/} number=${1##*/pull/} repo=${repo%%/pull/*} ;;
+  1) if [ "$1" = --todo ]; then catch_up; exit; fi
+     repo=${1#https://github.com/} number=${1##*/pull/} repo=${repo%%/pull/*} ;;
   2) repo=$2 number=$1 ;;
   *) usage ;;
 esac
@@ -30,13 +63,15 @@ query='query($owner: String!, $name: String!, $number: Int!) {
     reviews(last: 50) { nodes { author { login } state submittedAt body
       comments(first: 100) { nodes { databaseId path line body } } } }
     comments(last: 50) { nodes { author { login } createdAt body } }
+    '"$threads"'
   } } }'
 # Comments in a review carry the time they were written, which can be long before it's
 # submitted. So go by when the review was submitted.
 # shellcheck disable=SC2016
-read_it='
+read_it=$notes'
   def mine: (.body // "") | test("\\S") and (test("^\\s*🤖") | not);
   .data.viewer.login as $me | .data.repository.pullRequest | .state as $state
+  | (notes($me) | map(select(.isResolved | not)) | length) as $unread
   | ([ .reviews.nodes[] | select(.author.login == $me and .state != "PENDING") | .submittedAt as $at
        | (select(mine) | {at: $at, text: "Review: \(.body)"}),
          (.comments.nodes[] | select(mine) | {at: $at,
@@ -45,7 +80,7 @@ read_it='
        | {at: .createdAt, text: "Comment: \(.body)"} ]
    | map(select(.at > $seen)) | sort_by(.at)) as $new
   | if $state != "OPEN" or (($new | length) > 0 and now - ($new[-1].at | fromdateiso8601) >= $quiet)
-    then {state: $state, seen: ($new[-1].at // $seen), text: ($new | map("- [\(.at)] \(.text)") | join("\n"))}
+    then {state: $state, unread: $unread, seen: ($new[-1].at // $seen), text: ($new | map("- [\(.at)] \(.text)") | join("\n"))}
     else empty end'
 
 tries=0
@@ -73,6 +108,16 @@ esac
 [ -z "$text" ] || printf '%s\n' "$text"
 case $state in
   OPEN) echo "Address these unless they're already dealt with. Then run this again in the background: watch-pr $number $repo" ;;
-  MERGED) echo "Do the clean-up in the shared rules, and any steps the project has." ;;
+  MERGED)
+    unread=$(printf '%s' "$news" | jq -r .unread) add=(gh pr edit "$number" --repo "$repo" --add-label TODO)
+    if [ "$unread" -gt 0 ]; then
+      # The first try fails if the repo doesn't have the label yet
+      if "${add[@]}" > /dev/null 2>&1 || {
+        gh label create TODO --repo "$repo" --color FBCA04 --description "Merged without Bryan reading it: to catch up on" > /dev/null 2>&1
+        "${add[@]}" > /dev/null
+      }; then echo "Added the label TODO, as 📘 notes not resolved yet: $unread. It comes off by itself once they are."
+      else echo "Couldn't add the label TODO, for 📘 notes not resolved yet: $unread. Try: ${add[*]}"; fi
+    fi
+    echo "Do the clean-up in the shared rules, and any steps the project has." ;;
   CLOSED) echo "It wasn't merged. Change nothing, and ask Bryan." ;;
 esac

@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the TODO label on merged pull requests
+
+[Timer]
+OnCalendar=*:0/15
+
+[Install]
+WantedBy=timers.target
