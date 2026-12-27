@@ -41,7 +41,7 @@ Its settings are in `systemd-system-configs/ollama.service.d/override.conf`. Aft
 sudo install -m 644 ~/.dotfiles/main_framework/systemd-system-configs/ollama.service.d/override.conf /etc/systemd/system/ollama.service.d/override.conf
 ```
 
-Don't link it instead: the computer reads it before `/home` is available, so the settings would be skipped after a restart.
+Don't link it instead: the computer reads it before `/home` is available, so the settings would be skipped after a restart. `dotfiles health` warns about a link, or an outdated copy.
 
 Then have the system read it:
 

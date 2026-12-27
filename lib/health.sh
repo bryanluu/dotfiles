@@ -96,8 +96,18 @@ check_disk_unlock() {
   else warn "restart: it may stop at the disk passphrase. Someone at home would need to type it"; fi
 }
 
+# ---- Ollama's settings must be a copy: /home isn't there yet when a link is read at
+# startup, so it's skipped without an error. See main_framework/README.md
+check_ollama_settings() {
+  local file=ollama.service.d/override.conf
+  if [ -L "/etc/systemd/system/$file" ]; then warn "Ollama: its settings are a link, so a restart skips them. Copy the file (see the README)"
+  elif ! cmp -s "/etc/systemd/system/$file" ~/.dotfiles/main_framework/systemd-system-configs/$file; then
+    warn "Ollama: its settings aren't the ones in the dotfiles. Copy the file (see the README)"
+  else ok "Ollama: settings in place"; fi
+}
+
 case $(this_machine) in
   hcmc_imac) check_graphics_driver ;;
-  main_framework) check_disk_unlock ;;
+  main_framework) check_disk_unlock; check_ollama_settings ;;
 esac
 [ "$problems" = 1 ] || ok "all good"
