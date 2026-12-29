@@ -45,6 +45,7 @@ backup=$(find ~/.local/state/dotfiles/backups -mindepth 1 -maxdepth 1 | head -1)
 ok "it made a backup"
 
 if [ "$machine" = main_framework ]; then
-  ~/.local/bin/opencode --version > /dev/null || fail "OpenCode wasn't installed"
-  ok "OpenCode is installed"
+  # Only listed, as the extras take several GB
+  ./install.sh --machine "$machine" --extras --dry-run | grep '@opencode/cli' > /dev/null || fail "OpenCode isn't one of the extras"
+  ok "OpenCode is one of the extras"
 fi

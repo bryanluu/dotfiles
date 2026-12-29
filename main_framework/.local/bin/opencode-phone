@@ -5,13 +5,13 @@
 #   opencode-phone off     stop phones and other computers from reaching it
 #   opencode-phone reset   sign every device out, such as after losing a phone
 #
-# install.sh installs OpenCode. To update it:
+# install.sh --extras installs OpenCode. To update it:
 #   npm install --global --prefix ~/.local @opencode/cli
 set -euo pipefail
 
 port=8444 # 443 is public (Funnel), so never use that one
 die() { echo "opencode-phone: $*" >&2; exit 1; }
-command -v opencode > /dev/null || die "OpenCode isn't installed. Run: ~/.dotfiles/install.sh"
+command -v opencode > /dev/null || die "OpenCode isn't installed. Run: ~/.dotfiles/install.sh --extras"
 
 case ${1:-} in
   '') ;;

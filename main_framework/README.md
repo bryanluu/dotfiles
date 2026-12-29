@@ -31,7 +31,7 @@ See [Install or update](../README.md#install-or-update).
 
 A coding agent like Claude Code, but for the models on this computer, with no account. A session started in the terminal can be continued on a phone.
 
-`install.sh` installs it, and runs it in the background so its sessions can be opened from a phone. It needs Ollama, which comes with `install.sh --extras`, and the model in `opencode.jsonc`.
+`install.sh --extras` installs it along with Ollama, and runs it in the background so its sessions can be opened from a phone. The model in `opencode.jsonc` has to be downloaded separately, with `ollama pull`.
 
 1. Start it in a project's folder:
 
@@ -51,7 +51,7 @@ A coding agent like Claude Code, but for the models on this computer, with no ac
 
 - It asks before running a command or changing a file. On the phone, the big button is **Allow always**. For **once**, tap the arrow next to it.
 - A signed-in device can run anything here, so keep a passcode on it.
-- Its sessions are separate from Claude Code's, so neither can open the other's. Don't have both change the same folder at once.
+- Its sessions are separate from Claude Code's: neither can open, change or delete the other's. Both can change the same project files though, so don't have them work in the same folder at once.
 - It follows the rules in `~/.claude`. `sudo` and merging pull requests are refused, but a command can hide them inside another, so still read what it asks to run.
 - It only uses Ollama's models, and is only reachable over Tailscale. Don't use `opencode pair --remote`, which puts it on the internet.
 - `install.sh` never updates it. To do that:

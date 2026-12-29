@@ -4,7 +4,7 @@
 #   ./install.sh             link the settings, and install necessary programs that
 #                            are missing (shows the list and asks first)
 #   ./install.sh --dry-run   show what it would do, and change nothing
-#   ./install.sh --extras    also offer bigger programs, such as Neovim and Ollama
+#   ./install.sh --extras    also offer bigger programs, such as Neovim, Ollama and OpenCode
 #   ./install.sh --yes       install missing programs without asking
 #   ./install.sh --links     only link the settings, and list missing programs
 #   ./install.sh --machine NAME   use this folder instead of working it out
@@ -83,10 +83,10 @@ rg|ripgrep' ;;
   dnf) # Main Framework
     necessary='fzf|fzf
 gh|gh
-npm|npm
 shellcheck|ShellCheck
 wl-copy|wl-clipboard'
     bigger='fd|fd-find
+npm|npm
 nvim|neovim
 ollama|ollama
 rg|ripgrep' ;;
@@ -100,9 +100,9 @@ xsel|xsel'
 esac
 necessary="$every_machine
 $necessary"
-# From npm, into ~/.local, so without sudo: "command|npm package"
-from_npm=''
-[ "$machine" != main_framework ] || from_npm='opencode|@opencode/cli'
+# Also with --extras, from npm into ~/.local: "command|npm package". OpenCode needs Ollama
+bigger_npm=''
+[ "$machine" != main_framework ] || bigger_npm='opencode|@opencode/cli'
 
 missing_from() { # list of "check|package" -> packages that aren't there
   local check package
@@ -118,7 +118,8 @@ missing_from() { # list of "check|package" -> packages that aren't there
 
 packages=$(missing_from "$necessary")
 [ -n "$extras" ] && [ -n "$bigger" ] && packages=$(printf '%s\n%s' "$packages" "$(missing_from "$bigger")" | sed '/^$/d')
-npm_packages=$(missing_from "$from_npm")
+npm_packages=''
+[ -z "$extras" ] || npm_packages=$(missing_from "$bigger_npm")
 
 # Oh My Zsh and its add-ons come from GitHub: "folder|repo"
 clones=''
