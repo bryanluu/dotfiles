@@ -1,0 +1,2 @@
+- Ollama runs the local AI models. Its settings file should be copied into place, not linked, or a restart ignores it. The models still work meanwhile, so whenever convenient.
+- The file backup copies this computer's files to the MacBook every day. If it's old or missing, new work isn't protected. Check that the MacBook is on. That's for this week.

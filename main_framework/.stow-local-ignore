@@ -11,3 +11,4 @@ README\.md
 # Not for the home folder
 ^/docs$
 ^/systemd-system-configs$
+^/alert-facts\.md$
