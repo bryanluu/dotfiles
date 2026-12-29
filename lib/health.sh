@@ -106,8 +106,18 @@ check_ollama_settings() {
   else ok "Ollama: settings in place"; fi
 }
 
+# ---- Main Framework's files are backed up to the MacBook every day. The timer can stop, or
+# the MacBook can be off, so go by when it last worked. See main_framework/README.md
+check_file_backup() {
+  local last when
+  if ! last=$(cat ~/.local/state/backup-files/last-backup 2>/dev/null) || [ -z "$last" ] || ! when=$(date -d "$last" +%s 2>/dev/null); then
+    warn "file backup: there isn't one yet. See the README"
+  elif [ "$when" -lt "$(date -d '3 days ago' +%s)" ]; then warn "file backup: the last one is old, ${last% *}"
+  else ok "file backup: $last, on the MacBook"; fi
+}
+
 case $(this_machine) in
   hcmc_imac) check_graphics_driver ;;
-  main_framework) check_disk_unlock; check_ollama_settings ;;
+  main_framework) check_disk_unlock; check_ollama_settings; check_file_backup ;;
 esac
 [ "$problems" = 1 ] || ok "all good"

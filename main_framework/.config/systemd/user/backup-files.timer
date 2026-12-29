@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up my files every day
+ConditionPathExists=%h/.config/restic/password
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# If the computer was off then, back up once it's on
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -33,6 +33,36 @@ See [Install or update](../README.md#install-or-update).
 - Treat this as the reference Linux configuration for the repo.
 - Review any `systemd/user/` services before applying if you do not want them enabled automatically.
 
+## Backups
+
+`backup-files` backs up `~/Programming`, Claude's chats and memory, and other files that aren't in git. The backups are encrypted, and kept on the MacBook in `~/Backups`. A timer runs it every day at 3:30, and `dotfiles health` warns when the last one is over 3 days old.
+
+It doesn't back up the system, other folders such as Documents, or anything that can be downloaded again, such as `node_modules`. It keeps one backup a day for a week, one a week for 5 weeks, and one a month for a year.
+
+See the backups:
+
+```bash
+backup-files list
+```
+
+Get a file or folder back. It goes in `~/Restored`, so it never replaces the original:
+
+```bash
+backup-files restore ~/Programming/some-file
+```
+
+**The password** is in `~/.config/restic/password`. Without it nobody can open the backups, so keep a copy in a password manager. This copies it without showing it, also over SSH:
+
+```bash
+term-copy < ~/.config/restic/password
+```
+
+To set it up on a new computer, install a recent [restic](https://restic.net). To make new backups, run `backup-files setup`. To open the old ones, put the old password in that file first. Then turn on the timer:
+
+```bash
+systemctl --user enable --now backup-files.timer
+```
+
 ## Ollama
 
 Its settings are in `systemd-system-configs/ollama.service.d/override.conf`. After changing them, copy the file into place:

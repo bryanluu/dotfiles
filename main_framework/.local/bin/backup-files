@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Back up my projects, Claude's chats and memory, and other files that aren't in git.
+# The backups are encrypted, and kept on the MacBook. A timer runs this every day.
+#
+#   backup-files                 back up now, then remove the oldest backups
+#   backup-files list            the backups there are
+#   backup-files restore PATH    put the newest copy of a file or folder in ~/Restored
+#   backup-files restore PATH ID the same, from an older backup (IDs are in the list)
+#   backup-files check           read part of the backups, to make sure they're not damaged
+#   backup-files restic ...      any other restic command, such as: restic find NAME
+#   backup-files setup           once: make the password, and the place for the backups
+#
+# The password is in ~/.config/restic/password. Without it nobody can open the backups,
+# so keep a copy in a password manager. See main_framework/README.md
+set -euo pipefail
+
+host=${BACKUP_HOST:-macbook-pro}
+export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-sftp:$host:Backups/$(hostname -s)}
+export RESTIC_PASSWORD_FILE=${RESTIC_PASSWORD_FILE:-$HOME/.config/restic/password}
+state=$HOME/.local/state/backup-files
+PATH=$HOME/.local/bin:$PATH
+
+folders=(
+  "$HOME/.claude"
+  "$HOME/.config/dotfiles"
+  "$HOME/.local/state"
+  "$HOME/Programming"
+  "/tmp/claude-$(id -u)" # Claude's scratchpads, which a restart clears
+)
+# What can be downloaded or built again
+skip=(node_modules .venv venv __pycache__ .next '*.gguf' "$HOME/.claude/cache" "$HOME/.local/state/backup-files")
+
+die() { echo "backup-files: $*" >&2; exit 1; }
+usage() { sed -n '2,/^# so keep/p' "$0" | sed 's/^# \{0,1\}//'; }
+# BatchMode fails instead of asking for a passphrase, as nobody is there to type one
+run() { restic -o sftp.args="-o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" "$@"; }
+command -v restic > /dev/null || die "restic isn't installed. See main_framework/README.md"
+
+backup() {
+  local args=() item code=0
+  for item in "${skip[@]}"; do args+=(--exclude "$item"); done
+  for item in "${folders[@]}"; do [ ! -e "$item" ] || args+=("$item"); done
+  mkdir -p "$state"
+  # 3 means it worked, but some files couldn't be read, such as ones deleted meanwhile
+  run backup --quiet --tag files --retry-lock 10m "${args[@]}" || code=$?
+  case $code in 0) ;; 3) echo "backup-files: a few files couldn't be read. The rest are backed up" >&2 ;; *) return "$code" ;; esac
+  # "dotfiles health" warns when this file gets old
+  date '+%Y-%m-%d %H:%M' > "$state/last-backup"
+  run forget --quiet --tag files --group-by host,tags --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune
+}
+
+setup() {
+  if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
+    (umask 077; mkdir -p "$(dirname "$RESTIC_PASSWORD_FILE")"
+     head -c 24 /dev/urandom | base64 | tr '+/' '-_' > "$RESTIC_PASSWORD_FILE")
+    echo "Made a password, in $RESTIC_PASSWORD_FILE. Copy it to a password manager."
+  fi
+  case $RESTIC_REPOSITORY in sftp:"$host":*)
+    ssh -n -o BatchMode=yes -o ConnectTimeout=15 -- "$host" 'mkdir -p ~/Backups && chmod 700 ~/Backups' ;;
+  esac
+  if run cat config > /dev/null 2>&1; then echo "The backups are already set up."; else run init; fi
+}
+
+restore() { # path [id]
+  [ $# -gt 0 ] || die "which file or folder? For example: backup-files restore ~/Programming/notes.md"
+  local path
+  path=$(realpath -ms -- "$1")
+  # Never over the original, so nothing newer is lost
+  run restore "${2:-latest}" --tag files --host "$(hostname -s)" --target "$HOME/Restored" --include "$path"
+  [ -e "$HOME/Restored$path" ] || die "$path isn't in that backup"
+  echo "It's in $HOME/Restored$path"
+}
+
+case ${1:-} in
+  '') backup ;;
+  list) run snapshots --compact ;;
+  restore) shift; restore "$@" ;;
+  check) run check --read-data-subset=5% ;;
+  restic) shift; run "$@" ;;
+  setup) setup ;;
+  -h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
