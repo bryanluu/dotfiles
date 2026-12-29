@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Wait until I comment on a pull request, finish a review, merge it or close it, then say
+# what happened. Claude Code runs it in the background, and wakes up when it ends.
+# Usage: watch-pr https://github.com/OWNER/REPO/pull/N
+#        watch-pr N OWNER/REPO
+#
+# Only comments from my own GitHub account count, so nobody else can give Claude orders.
+# Those starting with a robot are an AI's, and don't count either.
+# It waits for 2 quiet minutes, in case I write more. Comments in a review I haven't
+# submitted yet are ignored until I do, and don't hold up the others.
+set -uo pipefail
+usage() { echo "usage: watch-pr https://github.com/OWNER/REPO/pull/N, or watch-pr N OWNER/REPO" >&2; exit 2; }
+case $# in
+  1) repo=${1#https://github.com/} number=${1##*/pull/} repo=${repo%%/pull/*} ;;
+  2) repo=$2 number=$1 ;;
+  *) usage ;;
+esac
+[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $number =~ ^[0-9]+$ ]] || usage
+every=${WATCH_PR_EVERY:-60} quiet=${WATCH_PR_QUIET:-120}
+
+# What has already been reported, so it's only said once
+seen_file=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/watch-pr/${repo/\//_}_$number
+mkdir -p "${seen_file%/*}" || exit 1
+
+# shellcheck disable=SC2016 # these are GraphQL's and jq's variables
+query='query($owner: String!, $name: String!, $number: Int!) {
+  viewer { login }
+  repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+    state
+    reviews(last: 50) { nodes { author { login } state submittedAt body
+      comments(first: 100) { nodes { databaseId path line body } } } }
+    comments(last: 50) { nodes { author { login } createdAt body } }
+  } } }'
+# Comments in a review carry the time they were written, which can be long before it's
+# submitted. So go by when the review was submitted.
+# shellcheck disable=SC2016
+read_it='
+  def mine: (.body // "") | test("\\S") and (test("^\\s*🤖") | not);
+  .data.viewer.login as $me | .data.repository.pullRequest | .state as $state
+  | ([ .reviews.nodes[] | select(.author.login == $me and .state != "PENDING") | .submittedAt as $at
+       | (select(mine) | {at: $at, text: "Review: \(.body)"}),
+         (.comments.nodes[] | select(mine) | {at: $at,
+           text: "On \(.path)\(if .line then ":\(.line)" else "" end) (comment \(.databaseId)): \(.body)"}) ]
+   + [ .comments.nodes[] | select(.author.login == $me) | select(mine)
+       | {at: .createdAt, text: "Comment: \(.body)"} ]
+   | map(select(.at > $seen)) | sort_by(.at)) as $new
+  | if $state != "OPEN" or (($new | length) > 0 and now - ($new[-1].at | fromdateiso8601) >= $quiet)
+    then {state: $state, seen: ($new[-1].at // $seen), text: ($new | map("- [\(.at)] \(.text)") | join("\n"))}
+    else empty end'
+
+tries=0
+while :; do
+  seen=$(cat "$seen_file" 2>/dev/null) || seen=
+  if answer=$(gh api graphql -F owner="${repo%/*}" -F name="${repo#*/}" -F number="$number" -f query="$query" 2>&1) &&
+    news=$(printf '%s' "$answer" | jq -c --arg seen "$seen" --argjson quiet "$quiet" "$read_it" 2>&1); then
+    tries=1
+    [ -z "$news" ] || break
+  elif [ "$tries" = 0 ]; then
+    # It never worked, so waiting won't help. Later on, it's probably the connection.
+    printf 'watch-pr: could not read #%s in %s: %s\n' "$number" "$repo" "$answer" >&2
+    exit 1
+  fi
+  sleep "$every"
+done
+
+state=$(printf '%s' "$news" | jq -r .state) text=$(printf '%s' "$news" | jq -r .text)
+printf '%s' "$news" | jq -r .seen > "$seen_file"
+case $state in
+  OPEN) echo "Bryan commented on #$number in $repo:" ;;
+  *) echo "#$number in $repo is $state."
+     [ -z "$text" ] || echo "Bryan also commented on it, not reported before:" ;;
+esac
+[ -z "$text" ] || printf '%s\n' "$text"
+case $state in
+  OPEN) echo "Address these unless they're already dealt with. Then run this again in the background: watch-pr $number $repo" ;;
+  MERGED) echo "Do the clean-up in the shared rules, and any steps the project has." ;;
+  CLOSED) echo "It wasn't merged. Change nothing, and ask Bryan." ;;
+esac

@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up my files to the MacBook
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/backup-files
+# Give way to everything else
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=3h

@@ -28,6 +28,15 @@ See [Install or update](../README.md#install-or-update).
 - Check the PRAM battery if NVRAM settings or clock time are lost after full power removal.
 - If boot drops to `grub rescue>` or the display freezes, verify EFI loader bitness and re-check `tsc=unstable`.
 
+## TV
+
+A TV works as a second screen, through the Mini DisplayPort and a passive HDMI adapter (UGREEN MD112). Plug or unplug the adapter only with the iMac shut down.
+
+- **Resolution:** 1280x720 at 60 Hz, set in **Settings → Display**. The picture flickers at 1920x1080.
+- **Driver:** it needs a patched graphics driver (`nouveau`), as the normal one doesn't find the port. A kernel hook, `/etc/kernel/postinst.d/nouveau-imac91`, builds it for each new 7.0.0 kernel. On any other series, the TV stops working until the driver is updated. The iMac's own screen isn't affected.
+- **Check it:** `dotfiles health` warns if a kernel has no patched driver.
+- **If the screens stay black:** choose **Advanced options** in the boot menu, then an older kernel.
+
 ## Night Mode & Screen Warmth (Theme Schedule)
 
 Uses the community `xfce-patches` PPA, which adds a **Schedule** tab to **Settings → Appearance** for automatic light/dark switching and color temperature (Night Shift equivalent). Do not run Redshift alongside this.
@@ -39,7 +48,7 @@ Uses the community `xfce-patches` PPA, which adds a **Schedule** tab to **Settin
    sudo apt update && sudo apt upgrade -y
    ```
 
-   This also installs any new kernel, which would drop the patched graphics driver. Run `dotfiles health` first: if it warns about the kernel, update only these packages instead.
+   This also installs any new kernel, which can drop the [patched graphics driver](#tv). Run `dotfiles health` first: if it warns about the kernel, update only these packages instead.
 
 2. Log out and back in (or run `xfsettingsd --replace &`).
 

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Claude Code hook, for any model: stops a comment on GitHub that doesn't say an AI wrote
+# it. Each machine's .claude/settings.json turns it on. It gets the command as JSON, and
+# exit code 2 stops it and shows the model why. It catches slips, not every trick.
+set -uo pipefail
+input=$(cat)
+command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty') || exit 0
+label='🤖 \*\*[^*]+ \([^)]+\):\*\*'
+
+# At the start of a command, so text that only mentions one is fine
+start='(^|[;&|({`])[[:space:]]*((then|do|else|!|[A-Za-z_]+=[^[:space:]]*)[[:space:]]+)*'
+is() { printf '%s\n' "$one_line" | grep -E -- "$start$1" > /dev/null; }
+has() { printf '%s\n' "$one_line" | grep -E -- "$1" > /dev/null; }
+# A command can go on after a backslash
+one_line=$(printf '%s\n' "$command" | awk '{ if (sub(/\\$/, "")) printf "%s ", $0; else print }')
+
+if is 'gh +(pr|issue) +comment' && ! has '--delete-last'; then :
+elif is 'gh +pr +review' && has ' (-b|--body|-F|--body-file)[ =]'; then :
+elif is 'gh +(pr|issue) +(close|reopen)' && has ' (-c|--comment)[ =]'; then :
+elif is 'gh +api' && has '/(comments|replies|reviews)' && has '(body=|--input)'; then :
+elif is 'gh +api +graphql' && has '(addComment|addPullRequestReview|addDiscussionComment)'; then :
+else exit 0; fi
+
+# The label is in the command itself, or at the start of the file it sends
+printf '%s\n' "$command" | grep -E -- "$label" > /dev/null && exit 0
+file=$(printf '%s\n' "$one_line" | sed -nE "s/.*( -F| --body-file|body=@)[ =]?[\"']?([^\"' ;|&]+).*/\2/p" | head -1)
+case $file in \~/*) file=$HOME/${file#??} ;; esac
+cd "$(printf '%s' "$input" | jq -r '.cwd // "."')" 2>/dev/null || true
+[ -f "$file" ] && head -1 "$file" | grep -E -- "^$label" > /dev/null && exit 0
+
+cat >&2 <<'WHY'
+Not sent: comments go out from Bryan's account, so they must say an AI wrote them.
+Start the text with a robot, the program and your own model, for example:
+🤖 **Claude Code (Opus 5.6):** ...
+If the text is in a file, start the file with it, and write the file's path without variables.
+WHY
+exit 2

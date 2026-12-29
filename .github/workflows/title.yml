@@ -1,0 +1,21 @@
+name: Title
+
+# On its own, so that changing the title doesn't run every other check again
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read # it can't change anything in the repo
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # As variables, so nothing in a title can run as a command
+      - run: tests/check-title.sh "$TITLE" "$NUMBER"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}

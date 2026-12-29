@@ -45,19 +45,27 @@ fi
 
 # ---- The iMac's Mini DisplayPort output only works with a patched graphics driver
 # (nouveau), and each patched driver only fits one kernel. Its own screen works without.
-# TODO: remove this check once the output works without the patch, either because the
-# fix is in Linux Mint's own kernel, or with a different adapter. See the ticket about
-# the iMac's Mini DisplayPort in Notion.
+# A kernel hook builds it for new kernels, but only for the series its source came from.
+# TODO: remove this check once the fix is in Linux Mint's own kernel. The ticket:
+# https://app.notion.com/p/43ef662020b181ebac96c22aa5d1177d
 check_graphics_driver() {
   local next new version
-  driver() { [ -e "/lib/modules/$1/updates/nouveau.ko" ]; }
+  # Installed by hand in updates/, or built by DKMS in updates/dkms/
+  driver() { modinfo -k "$1" -n nouveau 2>/dev/null | grep "/updates/" > /dev/null; }
+  # Will the hook build it for this kernel?
+  rebuilds() {
+    local only
+    [ -x /etc/kernel/postinst.d/nouveau-imac91 ] || return 1
+    only=$(cat /usr/src/nouveau-imac91-*/dkms.conf 2>/dev/null | sed -n 's/^BUILD_EXCLUSIVE_KERNEL="\(.*\)"/\1/p' | tail -1)
+    [ -n "$only" ] && echo "$1" | grep -E "$only" > /dev/null
+  }
   if driver "$(uname -r)"; then ok "graphics: patched driver in use"; else warn "graphics: this kernel, $(uname -r), has no patched driver"; fi
   # The newest installed kernel is the one that starts next
   next=$(for version in /boot/vmlinuz-*; do echo "${version#/boot/vmlinuz-}"; done | sort -V | tail -1)
   new=$(printf '%s\n' "$waiting" | sed -n 's/^Inst linux-image-\([0-9][^ ]*\) .*/\1/p' | tail -1)
   # Only warn about a restart or an update if it would lose the patched driver
   if driver "$next"; then
-    [ -z "$new" ] || warn "graphics: updating would install kernel $new, without the patched driver"
+    [ -z "$new" ] || rebuilds "$new" || warn "graphics: updating would install kernel $new, without the patched driver"
   elif driver "$(uname -r)"; then
     warn "graphics: a restart would use kernel $next, without the patched driver"
   fi
@@ -88,8 +96,28 @@ check_disk_unlock() {
   else warn "restart: it may stop at the disk passphrase. Someone at home would need to type it"; fi
 }
 
+# ---- Ollama's settings must be a copy: /home isn't there yet when a link is read at
+# startup, so it's skipped without an error. See main_framework/README.md
+check_ollama_settings() {
+  local file=ollama.service.d/override.conf
+  if [ -L "/etc/systemd/system/$file" ]; then warn "Ollama: its settings are a link, so a restart skips them. Copy the file (see the README)"
+  elif ! cmp -s "/etc/systemd/system/$file" ~/.dotfiles/main_framework/systemd-system-configs/$file; then
+    warn "Ollama: its settings aren't the ones in the dotfiles. Copy the file (see the README)"
+  else ok "Ollama: settings in place"; fi
+}
+
+# ---- Main Framework's files are backed up to the MacBook every day. The timer can stop, or
+# the MacBook can be off, so go by when it last worked. See main_framework/README.md
+check_file_backup() {
+  local last when
+  if ! last=$(cat ~/.local/state/backup-files/last-backup 2>/dev/null) || [ -z "$last" ] || ! when=$(date -d "$last" +%s 2>/dev/null); then
+    warn "file backup: there isn't one yet. See the README"
+  elif [ "$when" -lt "$(date -d '3 days ago' +%s)" ]; then warn "file backup: the last one is old, ${last% *}"
+  else ok "file backup: $last, on the MacBook"; fi
+}
+
 case $(this_machine) in
   hcmc_imac) check_graphics_driver ;;
-  main_framework) check_disk_unlock ;;
+  main_framework) check_disk_unlock; check_ollama_settings; check_file_backup ;;
 esac
 [ "$problems" = 1 ] || ok "all good"

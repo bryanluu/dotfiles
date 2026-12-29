@@ -90,7 +90,7 @@ paint() {
     /^Missing programs:/ { list = c(33, "+"); warn(text); next }
     /^Not installed/ { print "    " commands(text); next }
     /^(Skipped|Couldn.t|Stow isn.t)/ { warn(text); next }
-    /^(Settings: all|Linked|Turned on|Done|Up to date)/ { good(commands(text)); next }
+    /^(Settings: all|Linked|Turned on|Reloaded|Done|Up to date)/ { good(commands(text)); next }
     /^(Backup: )/ { info(label(text)); next }
     { info(commands(text)) }'
 }

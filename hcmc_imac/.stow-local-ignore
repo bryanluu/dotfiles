@@ -7,3 +7,6 @@ README\.md
 .+~
 \..*\.sw[op]
 .*\.private\..*
+
+# Not for the home folder. Facts for the AI's explanations in "dotfiles alerts"
+^/alert-facts\.md$

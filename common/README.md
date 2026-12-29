@@ -30,7 +30,7 @@ Looks after the dotfiles on every machine, from any of them. It reaches the othe
 - **`dotfiles status`:** each machine's branch, whether it's behind GitHub, uncommitted changes and broken links. It only reads.
 - **`dotfiles update`:** brings the machine you're on up to date: gets the latest from GitHub, runs `./install.sh`, then shows its status. Add `--dry-run` to see what's new first.
 - **`dotfiles sync`:** shows what that would do on every machine. `dotfiles sync --apply` does it. It ends with a summary: which were updated, and which were missed and why.
-- **`dotfiles health`:** disk space, uptime, failed services, waiting updates and the last backup. A `!` marks anything to look at. On the iMac it also checks the patched graphics driver against kernel updates, and on Main Framework whether it's safe to restart from afar.
+- **`dotfiles health`:** disk space, uptime, failed services, waiting updates and the last backup. A `!` marks anything to look at. On the iMac it also checks the patched graphics driver against kernel updates, and on Main Framework whether it's safe to restart from afar, whether Ollama's settings are in place, and when its files were last backed up.
 - **`dotfiles summary`:** the same in a few lines. `dotfiles summary send` sends it to the iPhone, through `notify`. On Main Framework, `dotfiles summary on` sends it every day at 8:00 in that computer's time zone, and `dotfiles summary off` stops it.
 - **`dotfiles alerts on`:** on Main Framework, checks every computer's health each hour from 8:15 to 22:15, and tells the iPhone when there's a new problem. The local model adds what it means, marked `AI:`, so check that part before acting on it. Problems that are already there don't alert, nor does a computer that's off. `dotfiles alerts off` stops it.
 - **`dotfiles each 'df -h /'`:** runs one command on every machine that's online.
@@ -79,6 +79,8 @@ Two ways to control the inner one:
 
 Vim uses Control+] to follow help links. In tmux, press Control+Space first to send it. Settings: the end of `shared/tmux.conf`.
 
+tmux only reads its settings when it starts. `dotfiles update` and `dotfiles sync --apply` reload them when they've changed, and undo any that were deleted. Your sessions stay open. After editing them by hand, press Control+Space, then r, though that doesn't undo deleted lines.
+
 ## Neovim
 
 The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMac gets the links too, but doesn't have Neovim. Each machine's own folder has:
@@ -91,7 +93,29 @@ The setup in `.config/nvim` is shared by Main Framework and the MacBook. The iMa
 
 - **`.claude/rules/shared.md`:** instructions for every project on every machine, such as how to write commit messages. Claude Code loads everything in `~/.claude/rules` by itself.
 - **`.claude/commands/`:** shared commands, such as `/draft-commit`.
-- **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
+- **For a single machine:** put instructions in its own `.claude/CLAUDE.md`, and permissions and other settings in its own `.claude/settings.json`. Main Framework and the MacBook each have their own instructions.
+- **In both `settings.json` files:** `theme` follows the terminal's light or dark background. `attribution` is what Claude Code adds to its commits (`commit`), and whether it adds a link to the chat (`sessionUrl`). `pr` isn't set, so pull requests get its standard credit line.
+
+## Reviews and merges
+
+Claude notices what I do on its pull requests, so I don't have to tell it. It runs `watch-pr` in the background, which asks GitHub once a minute, and wakes it up when I:
+
+- **Comment or submit a review:** it addresses the comments, replies and pushes. It waits for 2 quiet minutes first, in case I write more. Comments in a review I haven't submitted yet don't count until I do, and don't hold up others outside it.
+- **Merge:** it cleans up.
+- **Close without merging:** it changes nothing, and asks.
+
+Only comments from my own account count, and not those that start with a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
+
+## Rules that are checked
+
+AI models can forget instructions, so two rules also have a hook, in `shared/hooks/`:
+
+- **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. Some projects come with Git hooks of their own, for example to run tests before each commit. Those still run as well: this one is added to them, and doesn't replace them. That needs Git 2.54, which Main Framework and the MacBook (from Homebrew) have. The iMac's is older and ignores it.
+- **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
+
+A third one, **`watch-reminder`**, refuses nothing. It tells Claude Code to start `watch-pr` after opening a pull request, or when a session is resumed.
+
+They catch slips, and can be got around. What really protects things is asking for permission first, and GitHub's rules for `main`.
 
 ## Keep it private
 
