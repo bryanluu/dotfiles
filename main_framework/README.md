@@ -51,10 +51,22 @@ Get a file or folder back. It goes in `~/Restored`, so it never replaces the ori
 backup-files restore ~/Programming/some-file
 ```
 
-**The password** is in `~/.config/restic/password`. Without it nobody can open the backups, so keep a copy in a password manager. This copies it without showing it, also over SSH:
+**The password** is in `~/.config/restic/password`. Without it nobody can open the backups, so keep a copy in a password manager. This copies it without showing it, here or from Termius:
 
 ```bash
 term-copy < ~/.config/restic/password
+```
+
+The iMac's Terminal ignores text copied that way over SSH. There, run this on the iMac itself:
+
+```bash
+ssh main-framework cat .config/restic/password | tr -d '\n' | xsel --clipboard --input
+```
+
+Then clear the clipboard, as the family shares that computer:
+
+```bash
+xsel --clipboard --clear
 ```
 
 To set it up on a new computer, install a recent [restic](https://restic.net). To make new backups, run `backup-files setup`. To open the old ones, put the old password in that file first. Then turn on the timer:
