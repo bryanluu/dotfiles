@@ -38,7 +38,10 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
 - Build each branch on the one before, never two on the same base, as they can then conflict.
 - In each PR, say which PR to merge first, and tell Bryan to merge in order and not delete the branches himself.
 - Use a merge commit, never a squash. Squashing gives the commits new IDs, so the rest of the chain conflicts.
-- So before opening the chain, set the repo to allow merge commits only, without asking: note the current
+- If the repo's rules only let `main` take squashes (`gh api repos/OWNER/REPO/rules/branches/main`), don't build the
+  chain on `main`, and don't change those rules. Build it on a feature branch, such as `feature/NAME`: merge commits
+  into that, then one last PR that squashes it into `main`. The next step isn't needed there.
+- Otherwise, before opening the chain, set the repo to allow merge commits only, without asking: note the current
   settings (`gh api repos/OWNER/REPO -q '{allow_merge_commit, allow_squash_merge, allow_rebase_merge}'`), then
   `gh api -X PATCH repos/OWNER/REPO -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false`.
   Rebase merging also gives commits new IDs. Say so in each PR's notes.
