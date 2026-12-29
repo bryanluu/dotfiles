@@ -47,10 +47,17 @@ A coding agent like Claude Code, but for the models on this computer, with no ac
 
    There, sessions from the terminal are under **Home**, in the menu at the top.
 
+To carry on in the terminal with a session from the phone, run this in the same project's folder. It opens the latest one:
+
+```bash
+opencode --continue
+```
+
 `opencode-phone off` stops other devices from reaching it, and `opencode-phone reset` signs them all out, such as after losing a phone.
 
 - It asks before running a command or changing a file. On the phone, the big button is **Allow always**. For **once**, tap the arrow next to it.
 - A signed-in device can run anything here, so keep a passcode on it.
+- Use OpenCode for local models, and Claude Code with Remote Control for Claude.
 - Its sessions are separate from Claude Code's: neither can open, change or delete the other's. Both can change the same project files though, so don't have them work in the same folder at once.
 - It follows the rules in `~/.claude`. `sudo` and merging pull requests are refused, but a command can hide them inside another, so still read what it asks to run.
 - It only uses Ollama's models, and is only reachable over Tailscale. Don't use `opencode pair --remote`, which puts it on the internet.
