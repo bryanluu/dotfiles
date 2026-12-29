@@ -4,7 +4,7 @@
 #   ./install.sh             link the settings, and install necessary programs that
 #                            are missing (shows the list and asks first)
 #   ./install.sh --dry-run   show what it would do, and change nothing
-#   ./install.sh --extras    also offer bigger programs, such as Neovim and Ollama
+#   ./install.sh --extras    also offer bigger programs, such as Neovim, Ollama and OpenCode
 #   ./install.sh --yes       install missing programs without asking
 #   ./install.sh --links     only link the settings, and list missing programs
 #   ./install.sh --machine NAME   use this folder instead of working it out
@@ -20,8 +20,8 @@ repo=$(cd "$(dirname "$0")" && pwd -P)
 . "$repo/lib/machines.sh"
 # shellcheck source=lib/paint.sh
 . "$repo/lib/paint.sh"
-# Homebrew isn't on the PATH over SSH
-PATH=$PATH:/opt/homebrew/bin:/usr/local/bin
+# Homebrew and ~/.local/bin aren't on the PATH over SSH
+PATH=$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin
 
 dry='' extras='' links_only='' yes='' machine=''
 while [ $# -gt 0 ]; do
@@ -86,6 +86,7 @@ gh|gh
 shellcheck|ShellCheck
 wl-copy|wl-clipboard'
     bigger='fd|fd-find
+npm|npm
 nvim|neovim
 ollama|ollama
 rg|ripgrep' ;;
@@ -99,6 +100,9 @@ xsel|xsel'
 esac
 necessary="$every_machine
 $necessary"
+# Also with --extras, from npm into ~/.local: "command|npm package". OpenCode needs Ollama
+bigger_npm=''
+[ "$machine" != main_framework ] || bigger_npm='opencode|@opencode/cli'
 
 missing_from() { # list of "check|package" -> packages that aren't there
   local check package
@@ -114,6 +118,8 @@ missing_from() { # list of "check|package" -> packages that aren't there
 
 packages=$(missing_from "$necessary")
 [ -n "$extras" ] && [ -n "$bigger" ] && packages=$(printf '%s\n%s' "$packages" "$(missing_from "$bigger")" | sed '/^$/d')
+npm_packages=''
+[ -z "$extras" ] || npm_packages=$(missing_from "$bigger_npm")
 
 # Oh My Zsh and its add-ons come from GitHub: "folder|repo"
 clones=''
@@ -127,10 +133,11 @@ done
 
 install_programs() {
   local answer dir url
-  [ -n "$packages$clones" ] || return 0
+  [ -n "$packages$npm_packages$clones" ] || return 0
   {
     say "Missing programs:"
     [ -z "$packages" ] || printf '%s\n' "$packages" | sed "s/^/  /; s/\$/  ($manager)/"
+    [ -z "$npm_packages" ] || printf '%s\n' "$npm_packages" | sed 's/^/  /; s/$/  (npm)/'
     [ -z "$clones" ] || printf '%s' "$clones" | sed 's/^.*|/  /; s/$/  (GitHub)/'
   } | paint install
   [ -z "$dry" ] || return 0
@@ -151,6 +158,8 @@ install_programs() {
       apt) sudo apt-get install ${yes:+-y} --no-upgrade $packages ;;
     esac
   fi
+  # shellcheck disable=SC2086 # one word per package
+  [ -z "$npm_packages" ] || npm install --global --prefix ~/.local $npm_packages
   printf '%s' "$clones" | while IFS='|' read -r dir url; do
     git clone --depth 1 "$url" "$dir"
   done
@@ -243,23 +252,29 @@ link_settings() {
   echo "Linked. To undo it: $backup/tools/backup.sh --restore $backup"
 }
 
-# Receive files sent with Tailscale. The Mac's Tailscale app does it by itself
-start_receiving() {
-  [ "$(uname)" = Linux ] && has tailscale && has systemctl || return 0
+# Turn on a service that's linked from this repo
+turn_on() { # service what-it-does
+  has systemctl && [ -e ~/.config/systemd/user/"$1.service" ] || return 0
   systemctl --user show-environment > /dev/null 2>&1 || return 0 # not logged in, or in a container
-  [ "$(systemctl --user is-enabled receive-files 2>/dev/null)" = enabled ] && return 0
-  if [ -n "$dry" ]; then say "It would turn on receive-files, which saves files sent with Tailscale."; return 0; fi
-  if systemctl --user daemon-reload && systemctl --user --quiet enable --now receive-files; then
-    say "Turned on receive-files, which saves files sent with Tailscale to Downloads."
+  [ "$(systemctl --user is-enabled "$1" 2>/dev/null)" = enabled ] && return 0
+  if [ -n "$dry" ]; then say "It would turn on $1, which $2."; return 0; fi
+  if systemctl --user daemon-reload && systemctl --user --quiet enable --now "$1"; then
+    say "Turned on $1, which $2."
   else
-    say "Couldn't turn on receive-files. Try: systemctl --user enable --now receive-files"
+    say "Couldn't turn on $1. Try: systemctl --user enable --now $1"
   fi
+}
+
+turn_on_services() {
+  # The Mac's Tailscale app receives files by itself
+  ! has tailscale || turn_on receive-files "saves files sent with Tailscale to Downloads"
+  ! has opencode || turn_on opencode "runs OpenCode in the background, on this computer only"
 }
 
 install_programs
 {
   link_settings
-  start_receiving
+  turn_on_services
   case ${SHELL:-} in
     */zsh) ;;
     *) has zsh && say "Your login shell isn't zsh. To change it: chsh -s $(command -v zsh)" ;;

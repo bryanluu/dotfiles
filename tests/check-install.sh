@@ -43,3 +43,9 @@ ok "Git has the shared settings"
 backup=$(find ~/.local/state/dotfiles/backups -mindepth 1 -maxdepth 1 | head -1)
 [ -d "$backup" ] || fail "no backup"
 ok "it made a backup"
+
+if [ "$machine" = main_framework ]; then
+  # Only listed, as the extras take several GB
+  ./install.sh --machine "$machine" --extras --dry-run | grep '@opencode/cli' > /dev/null || fail "OpenCode isn't one of the extras"
+  ok "OpenCode is one of the extras"
+fi
