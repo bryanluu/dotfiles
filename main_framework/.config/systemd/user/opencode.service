@@ -7,6 +7,8 @@ After=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=%h/.local/bin/opencode service start
+# Its first request after a start can fail with "No model is available", so wait for the models
+ExecStartPost=-/usr/bin/timeout 30 sh -c 'until %h/.local/bin/opencode models | grep -q ollama/; do sleep 2; done'
 ExecStop=%h/.local/bin/opencode service stop
 
 [Install]

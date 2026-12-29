@@ -31,19 +31,15 @@ See [Install or update](../README.md#install-or-update).
 
 A coding agent like Claude Code, but for the models on this computer, with no account. A session started in the terminal can be continued on a phone.
 
-1. Install it, and later update it, with:
+`install.sh` installs it, and runs it in the background so its sessions can be opened from a phone. It needs Ollama, which comes with `install.sh --extras`, and the model in `opencode.jsonc`.
 
-   ```bash
-   npm install --global --prefix ~/.local @opencode/cli
-   ```
-
-2. Start it in a project's folder:
+1. Start it in a project's folder:
 
    ```bash
    opencode
    ```
 
-3. For a phone or tablet with Tailscale on, get a sign-in link and QR code, needed once per device:
+2. For a phone or tablet with Tailscale on, get a sign-in link and QR code, needed once per device:
 
    ```bash
    opencode-phone
@@ -55,7 +51,14 @@ A coding agent like Claude Code, but for the models on this computer, with no ac
 
 - It asks before running a command or changing a file. On the phone, the big button is **Allow always**. For **once**, tap the arrow next to it.
 - A signed-in device can run anything here, so keep a passcode on it.
+- Its sessions are separate from Claude Code's, so neither can open the other's. Don't have both change the same folder at once.
+- It follows the rules in `~/.claude`. `sudo` and merging pull requests are refused, but a command can hide them inside another, so still read what it asks to run.
 - It only uses Ollama's models, and is only reachable over Tailscale. Don't use `opencode pair --remote`, which puts it on the internet.
+- `install.sh` never updates it. To do that:
+
+  ```bash
+  npm install --global --prefix ~/.local @opencode/cli
+  ```
 
 <img src="../docs/opencode-phone.png" alt="A session from the terminal, asking for permission on a phone" width="300">
 

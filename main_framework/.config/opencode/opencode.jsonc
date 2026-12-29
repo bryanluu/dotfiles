@@ -2,7 +2,7 @@
 // Its password is in service.json next to this file, which must never be committed.
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/gemma4:26b",
+  "model": "ollama/qwen4:latest",
 
   // Only models on this computer. This can't be undone by a project's own settings
   "policies": [
@@ -10,11 +10,18 @@
     { "action": "provider.use", "resource": "ollama", "effect": "allow" }
   ],
   "share": "disabled",
+  "update": "notify",
+
+  // My rules for every project. It reads ~/.claude/CLAUDE.md by itself, but not this folder
+  "instructions": ["~/.claude/rules/*.md"],
 
   // Without these, it runs commands and changes files without asking
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "edit", "resource": "*", "effect": "ask" },
-    { "action": "external_directory", "resource": "*", "effect": "ask" }
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    // Refused without asking. Not a full lock: "bash -c 'sudo ...'" only asks
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
   ]
 }

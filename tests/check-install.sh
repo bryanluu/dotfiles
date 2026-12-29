@@ -43,3 +43,8 @@ ok "Git has the shared settings"
 backup=$(find ~/.local/state/dotfiles/backups -mindepth 1 -maxdepth 1 | head -1)
 [ -d "$backup" ] || fail "no backup"
 ok "it made a backup"
+
+if [ "$machine" = main_framework ]; then
+  ~/.local/bin/opencode --version > /dev/null || fail "OpenCode wasn't installed"
+  ok "OpenCode is installed"
+fi
