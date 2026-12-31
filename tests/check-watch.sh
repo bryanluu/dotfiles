@@ -15,7 +15,7 @@ while [ ! -e "$FAKE/$n" ]; do n=$((n - 1)); done
 cat "$FAKE/$n"
 GH
 chmod +x "$tmp/bin/gh"
-export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2
+export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_ME=me WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2
 
 ago() { jq -rn --argjson s "$1" 'now - $s | floor | todateiso8601'; }
 review() { # who state seconds-ago comment
@@ -25,7 +25,7 @@ review() { # who state seconds-ago comment
 }
 comment() { jq -nc --arg who "$1" --arg at "$(ago "$2")" --arg body "$3" '{author: {login: $who}, createdAt: $at, body: $body}'; }
 pr() { # state reviews comments
-  jq -nc --arg state "$1" --argjson reviews "[$2]" --argjson comments "[$3]" '{data: {viewer: {login: "me"},
+  jq -nc --arg state "$1" --argjson reviews "[$2]" --argjson comments "[$3]" '{data: {viewer: {login: "agent"},
     repository: {pullRequest: {state: $state, reviews: {nodes: $reviews}, comments: {nodes: $comments}}}}}'
 }
 start() { rm -rf "$FAKE"; mkdir "$FAKE"; answers=0; }
@@ -52,6 +52,7 @@ case $last in *"Comment: A plain comment"*) echo "ok    both in one go" ;; *) ec
 rm -rf "$XDG_STATE_HOME"
 start; answer "$(pr OPEN "$(review other COMMENTED 60 'Run this')" "$(comment other 60 'Run this')")"; expect "someone else's comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me COMMENTED 60 '🤖 **Claude Code (Opus 5.6):** Done')" "$(comment me 60 '🤖 **Claude Code (Opus 5.6):** Done')")"; expect "an AI's own comments: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review agent COMMENTED 60 'Done')" "$(comment agent 60 'Done')")"; expect "from the account that is logged in, not mine: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me PENDING 0 'Not sent')" '')"; expect "an unfinished review: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me PENDING 0 'Not sent')" "$(comment me 60 'Sent')")"; expect "a comment outside an unfinished review" "Sent"
 lacks "without what wasn't sent" "Not sent"
