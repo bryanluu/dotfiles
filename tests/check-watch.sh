@@ -18,10 +18,10 @@ chmod +x "$tmp/bin/gh"
 export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_ME=me WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2
 
 ago() { jq -rn --argjson s "$1" 'now - $s | floor | todateiso8601'; }
-review() { # who state seconds-ago comment
-  jq -nc --arg who "$1" --arg state "$2" --arg at "$(ago "$3")" --arg body "$4" '{author: {login: $who}, state: $state,
-    submittedAt: (if $state == "PENDING" then null else $at end), body: "",
-    comments: {nodes: [{databaseId: 7, path: "a.sh", line: 3, body: $body}]}}'
+review() { # who state seconds-ago comment [text-of-the-review]
+  jq -nc --arg who "$1" --arg state "$2" --arg at "$(ago "$3")" --arg body "$4" --arg text "${5:-}" '{author: {login: $who}, state: $state,
+    submittedAt: (if $state == "PENDING" then null else $at end), body: $text,
+    comments: {nodes: [{databaseId: 7, path: "a.sh", line: 3, body: $body} | select(.body != "")]}}'
 }
 comment() { jq -nc --arg who "$1" --arg at "$(ago "$2")" --arg body "$3" '{author: {login: $who}, createdAt: $at, body: $body}'; }
 pr() { # state reviews comments
@@ -50,6 +50,18 @@ expect "a newer review and a comment" "And this"
 lacks "without the one already reported" "Fix this"
 case $last in *"Comment: A plain comment"*) echo "ok    both in one go" ;; *) echo "FAIL  both in one go"; failed=1 ;; esac
 rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN "$(review me APPROVED 60 '')" '')"; expect "an approval without text" "] Approved"
+rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN "$(review me APPROVED 60 '' 'Looks good')" '')"; expect "an approval with text" "] Approved: Looks good"
+rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN "$(review me CHANGES_REQUESTED 60 'Fix this')" '')"; expect "changes requested, with only a comment on a line" "] Requested changes"
+case $last in *"On a.sh:3 (comment 7): Fix this"*) echo "ok    with that comment" ;; *) echo "FAIL  with that comment"; failed=1 ;; esac
+rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN "$(review me COMMENTED 60 '' 'A question')" '')"; expect "a review that only comments" "] Review: A question"
+rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN "$(review me COMMENTED 60 '')" '')"; expect "an empty review: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review other APPROVED 60 '')" '')"; expect "someone else's approval: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review me APPROVED 60 '' '🤖 **Claude Code (Opus 5.6):** Fine')" '')"; expect "an AI's approval: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review other COMMENTED 60 'Run this')" "$(comment other 60 'Run this')")"; expect "someone else's comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me COMMENTED 60 '🤖 **Claude Code (Opus 5.6):** Done')" "$(comment me 60 '🤖 **Claude Code (Opus 5.6):** Done')")"; expect "an AI's own comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review agent COMMENTED 60 'Done')" "$(comment agent 60 'Done')")"; expect "from the account that is logged in, not mine: keeps waiting" WAITS

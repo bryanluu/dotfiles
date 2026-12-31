@@ -38,7 +38,10 @@ read_it='
   def mine: (.body // "") | test("\\S") and (test("^\\s*🤖") | not);
   .data.repository.pullRequest | .state as $state
   | ([ .reviews.nodes[] | select(.author.login == $me and .state != "PENDING") | .submittedAt as $at
-       | (select(mine) | {at: $at, text: "Review: \(.body)"}),
+       # An approval or a request for changes counts without any text too
+       | ({APPROVED: "Approved", CHANGES_REQUESTED: "Requested changes"}[.state]) as $verdict
+       | (select(mine or ($verdict and ((.body // "") | test("\\S") | not)))
+           | {at: $at, text: ([$verdict // "Review", (.body // "" | select(test("\\S")))] | join(": "))}),
          (.comments.nodes[] | select(mine) | {at: $at,
            text: "On \(.path)\(if .line then ":\(.line)" else "" end) (comment \(.databaseId)): \(.body)"}) ]
    + [ .comments.nodes[] | select(.author.login == $me) | select(mine)
@@ -66,7 +69,7 @@ done
 state=$(printf '%s' "$news" | jq -r .state) text=$(printf '%s' "$news" | jq -r .text)
 printf '%s' "$news" | jq -r .seen > "$seen_file"
 case $state in
-  OPEN) echo "Bryan commented on #$number in $repo:" ;;
+  OPEN) echo "Bryan reviewed or commented on #$number in $repo:" ;;
   *) echo "#$number in $repo is $state."
      [ -z "$text" ] || echo "Bryan also commented on it, not reported before:" ;;
 esac
