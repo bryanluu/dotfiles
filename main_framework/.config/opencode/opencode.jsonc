@@ -23,5 +23,21 @@
     // Refused without asking. Not a full lock: "bash -c 'sudo ...'" only asks
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
+  ],
+
+  "providers": {
+    "ollama": {
+      // Wait up to 15 minutes for an answer to start, in ms. A long chat takes minutes to read
+      "settings": { "headerTimeout": 900000 },
+      "models": {
+        // Shorten a chat before it gets that long. Otherwise OpenCode goes by the model's own
+        // limit of 1M tokens, and never does
+        "qwen4:latest": { "limit": { "context": 131072, "output": 32768 } }
+      }
+    }
+  },
+
+  "plugins": [
+    "opencode-mobile-notifications"
   ]
 }
