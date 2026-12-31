@@ -115,6 +115,8 @@ AI models can forget instructions, so two rules also have a hook, in `shared/hoo
 
 A third one, **`watch-reminder`**, refuses nothing. It tells Claude Code to start `watch-pr` after opening a pull request, or when a session is resumed.
 
+On Main Framework, Claude Code also runs `~/.local/bin/agent-context` when a session starts. It comes from my private agentic-workflow repo, and prints the role and instructions of the agent whose project it is. Without that repo, nothing happens.
+
 They catch slips, and can be got around. What really protects things is asking for permission first, and GitHub's rules for `main`.
 
 ## Keep it private
