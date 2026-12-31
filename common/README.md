@@ -104,7 +104,7 @@ Claude notices what I do on its pull requests, so I don't have to tell it. It ru
 - **Merge:** it cleans up.
 - **Close without merging:** it changes nothing, and asks.
 
-Only comments from my own account count, and not those that start with a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
+Only comments from my own account (`bryanluu`) count, even when the agent is logged in to GitHub as someone else, and not those that start with a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
 
 ## Rules that are checked
 
