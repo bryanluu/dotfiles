@@ -13,7 +13,9 @@ tmp/
 # The shared ignore list (common/shared/gitignore) skips CLAUDE.md in every
 # repo, but here it's a file we want to keep
 !CLAUDE.md
-# Except at the top of the repo, where it's only a link to an agent's private role
+# Except at the top of the repo. Stow never links that one: it's for agents working on
+# this repo, as Claude Code reads the CLAUDE.md of the folder it's started in. It's a
+# link to a private file, so it stays out of Git
 /CLAUDE.md
 # OpenCode keeps its password here
 main_framework/.config/opencode/service.json
