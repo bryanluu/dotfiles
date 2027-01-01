@@ -15,6 +15,7 @@ while [ ! -e "$FAKE/$n" ]; do n=$((n - 1)); done
 cat "$FAKE/$n"
 GH
 chmod +x "$tmp/bin/gh"
+unset CLAUDE_CODE_SESSION_ID WATCH_PR_SESSION
 export FAKE=$tmp/fake XDG_STATE_HOME=$tmp/state PATH=$tmp/bin:$PATH WATCH_PR_ME=me WATCH_PR_EVERY=0.1 WATCH_PR_QUIET=2
 
 ago() { jq -rn --argjson s "$1" 'now - $s | floor | todateiso8601'; }
@@ -49,6 +50,16 @@ start; answer "$(pr OPEN "$(review me COMMENTED 30 'And this')" "$(comment me 20
 expect "a newer review and a comment" "And this"
 lacks "without the one already reported" "Fix this"
 case $last in *"Comment: A plain comment"*) echo "ok    both in one go" ;; *) echo "FAIL  both in one go"; failed=1 ;; esac
+rm -rf "$XDG_STATE_HOME"
+rm -rf "$XDG_STATE_HOME"
+start; answer "$(pr OPEN '' "$(comment me 60 'Old')")"; expect "before any session" "Old"
+start; answer "$(pr OPEN '' '')"; WATCH_PR_SESSION=one expect "two sessions: nothing new for the first" WAITS
+WATCH_PR_SESSION=two expect "two sessions: nor for the second" WAITS
+start; answer "$(pr OPEN '' "$(comment me 30 'For both')")"
+WATCH_PR_SESSION=one expect "two sessions: the first hears it" "For both"
+WATCH_PR_SESSION=two expect "two sessions: and so does the second" "For both"
+WATCH_PR_SESSION=two expect "two sessions: only once" WAITS
+WATCH_PR_SESSION=three expect "a later session doesn't hear it again" WAITS
 rm -rf "$XDG_STATE_HOME"
 start; answer "$(pr OPEN "$(review me APPROVED 60 '')" '')"; expect "an approval without text" "] Approved"
 rm -rf "$XDG_STATE_HOME"
