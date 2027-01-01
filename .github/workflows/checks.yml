@@ -23,6 +23,7 @@ jobs:
       - run: tests/check-scripts.sh
       - run: tests/check-hooks.sh
       - run: tests/check-watch.sh
+      - run: tests/check-notify.sh
 
   secrets:
     name: Leaked secrets

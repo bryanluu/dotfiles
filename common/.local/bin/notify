@@ -7,6 +7,7 @@
 #   notify iphone,hcmc-imac "Done"           several, separated by commas
 #   some-command; notify iphone "Done"       after a long command
 #   notify HOST --title "Title" "Text"       default title: which computer sent it
+#   notify iphone --link URL "Text"          tapping it opens the link. A computer shows the link instead
 #   notify --setup iphone [TOPIC]            set up a phone, once per computer
 #
 # Computers are reached over SSH, so messages stay between them. Phones get them
@@ -63,23 +64,33 @@ esac
 
 device=$1
 shift
-title="From $(hostname | cut -d. -f1)" icon=''
+title="From $(hostname | cut -d. -f1)" icon='' link=''
 while :; do
   case ${1:-} in
     --title) title=${2:-}; shift 2 ;;
     --icon) icon=${2:-}; shift 2 ;; # Linux only
+    --link)
+      link=${2:-}
+      # It becomes a header, so a space or a new line could add another one
+      case $link in *[[:space:]]*) die "a link can't have spaces" ;; https://?*|http://?*) ;; *) die "a link starts with https://" ;; esac
+      shift 2 ;;
     *) break ;;
   esac
 done
 [ $# -gt 0 ] || die "what should it say? For example: notify $device \"Done\""
 text=$*
+phone=''; [ "$device" = here ] || [ ! -f "$settings/ntfy-$device" ] || phone=1
+[ -z "$link" ] || [ -n "$phone" ] || text="$text
+$link"
 
 if [ "$device" = here ]; then
   bash -c "$show" show "$title" "$text" "$icon"
-elif [ -f "$settings/ntfy-$device" ]; then
+elif [ -n "$phone" ]; then
+  headers=(-H "Title: $title")
+  [ -z "$link" ] || headers+=(-H "Click: $link")
   # The address goes in on standard input, to keep the topic out of the process list
   printf 'url = "https://ntfy.sh/%s"\n' "$(cat "$settings/ntfy-$device")" |
-    curl -fsS --max-time 15 -K - -H "Title: $title" --data-binary "$text" -o /dev/null || die "couldn't reach ntfy.sh"
+    curl -fsS --max-time 15 -K - "${headers[@]}" --data-binary "$text" -o /dev/null || die "couldn't reach ntfy.sh"
 else
   case $device in
     iphone*|ipad*|android*|phone*) die "$device isn't set up here yet. Run: notify --setup $device" ;;
