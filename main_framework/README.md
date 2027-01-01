@@ -77,7 +77,7 @@ opencode --continue
 
 ## Backups
 
-`backup-files` backs up `~/Programming`, Claude's chats and memory, and other files that aren't in git. The backups are encrypted, and kept on the MacBook in `~/Backups`. A timer runs it every day at 3:30, and `dotfiles health` warns when the last one is over 3 days old.
+`backup-files` backs up `~/Programming`, Claude's chats and memory, and other files that aren't in git. The backups are encrypted, and kept on the MacBook in `~/Backups`. A timer runs it every day at 3:30, and `dotfiles health` warns when the last one is over 3 days old. If the MacBook is offline, it tries again every hour. Other failures, such as a wrong password, show up in `dotfiles health` straight away.
 
 It doesn't back up the system, other folders such as Documents, or anything that can be downloaded again, such as `node_modules`. It keeps one backup a day for a week, one a week for 5 weeks, and one a month for a year.
 
