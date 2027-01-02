@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up my projects, Claude's chats and memory, and other files that aren't in git.
+# Back up my projects, Claude's chats and memory, OpenCode's chats, and other files that aren't in git.
 # The backups are encrypted, and kept on the MacBook. A timer runs this every day.
 #
 #   backup-files                 back up now, then remove the oldest backups
@@ -14,12 +14,16 @@
 #
 # The password is in ~/.config/restic/password. Without it nobody can open the backups,
 # so keep a copy in a password manager. See main_framework/README.md
+#
+# OpenCode's chats are backed up as a copy, ~/.local/state/opencode-chats/opencode.db
 set -euo pipefail
 
 host=${BACKUP_HOST:-macbook-pro}
 export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-sftp:$host:Backups/$(hostname -s)}
 export RESTIC_PASSWORD_FILE=${RESTIC_PASSWORD_FILE:-$HOME/.config/restic/password}
 state=$HOME/.local/state/backup-files
+chats=$HOME/.local/share/opencode/opencode.db
+chats_copy=$HOME/.local/state/opencode-chats/opencode.db # in a folder that's backed up
 PATH=$HOME/.local/bin:$PATH
 
 folders=(
@@ -51,8 +55,37 @@ failed() { # code
   exit "$1"
 }
 
+# OpenCode's chats are in a database that can change halfway through a backup, so back up a clean
+# copy. Python has SQLite built in. If this fails, the last good copy stays
+copy_chats() {
+  [ -e "$chats" ] || return 0
+  (umask 077; mkdir -p "$(dirname "$chats_copy")") || return 1
+  python3 -I - "$chats" "$chats_copy" <<'PYTHON'
+import os, pathlib, sqlite3, sys
+
+source, copy = sys.argv[1:]
+new = copy + ".new"
+os.umask(0o077)
+try:
+    pathlib.Path(new).unlink(missing_ok=True)
+    chats = sqlite3.connect(pathlib.Path(source).as_uri() + "?mode=ro", uri=True, timeout=60)
+    clean = sqlite3.connect(new)
+    chats.backup(clean)
+    clean.execute("PRAGMA journal_mode=DELETE")  # so it's all in one file
+    result = clean.execute("PRAGMA integrity_check").fetchone()[0]
+    clean.close()
+    chats.close()
+    if result != "ok":
+        sys.exit("backup-files: the copy of OpenCode's chats is damaged")
+    os.replace(new, copy)
+except (sqlite3.Error, OSError) as error:
+    sys.exit(f"backup-files: {error}")
+PYTHON
+}
+
 backup() {
-  local args=() item code=0
+  local args=() item code=0 chats_code=0
+  copy_chats || { chats_code=1; echo "backup-files: OpenCode's chats couldn't be copied. Backing up the rest" >&2; }
   for item in "${skip[@]}"; do args+=(--exclude "$item"); done
   for item in "${folders[@]}"; do [ ! -e "$item" ] || args+=("$item"); done
   mkdir -p "$state"
@@ -62,6 +95,8 @@ backup() {
   # "dotfiles health" warns when this file gets old
   date '+%Y-%m-%d %H:%M' > "$state/last-backup"
   run forget --quiet --tag files --group-by host,tags --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune || failed $?
+  # Only now, so the rest is safe. The timer's service then shows up as failed in "dotfiles health"
+  return "$chats_code"
 }
 
 setup() {
