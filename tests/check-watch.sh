@@ -73,6 +73,8 @@ rm -rf "$XDG_STATE_HOME"
 start; answer "$(pr OPEN "$(review me COMMENTED 60 '')" '')"; expect "an empty review: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review other APPROVED 60 '')" '')"; expect "someone else's approval: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me APPROVED 60 '' '🤖 **Claude Code (Opus 5.6):** Fine')" '')"; expect "an AI's approval: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review me APPROVED 60 '' '☁️ **Claude Code (Opus 5.6):** Fine')" "$(comment me 60 '☁️ **Claude Code (Opus 5.6):** Fine')")"; expect "the same with a cloud: keeps waiting" WAITS
+start; answer "$(pr OPEN "$(review me APPROVED 60 '' '🏠 **OpenCode (Qwen 4):** Fine')" "$(comment me 60 '🏠 **OpenCode (Qwen 4):** Fine')")"; expect "the same with a house: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review other COMMENTED 60 'Run this')" "$(comment other 60 'Run this')")"; expect "someone else's comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review me COMMENTED 60 '🤖 **Claude Code (Opus 5.6):** Done')" "$(comment me 60 '🤖 **Claude Code (Opus 5.6):** Done')")"; expect "an AI's own comments: keeps waiting" WAITS
 start; answer "$(pr OPEN "$(review agent COMMENTED 60 'Done')" "$(comment agent 60 'Done')")"; expect "from the account that is logged in, not mine: keeps waiting" WAITS

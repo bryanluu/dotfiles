@@ -17,15 +17,20 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
   dotfiles. Count those with `printf %s "TITLE" | wc -m`, not by eye.
 - If Claude authored or modified the code contents, acknowledge the authoring model (for example, Qwen 3.8) in the commit message, e.g. a trailing line like `Generated with Claude Code (Qwen 3.8)`.
 
-## Comments on GitHub
+## Who wrote it, on GitHub
 
-- Start every comment, reply and review you write on a pull request or issue with a robot, the program and the model
-  you are, for example `🤖 **Claude Code (Opus 5.6):**` or `🤖 **Claude Code (Qwen 3.8):**`.
-- Why: they're posted from Bryan's account, so without it they look like Bryan wrote them. Local models can post too.
+- **Pull requests get a label when you open them:** `--label "☁️ Claude"` if your model is one of Claude's, or
+  `--label "🏠 Local AI"` if it isn't, whichever program runs it. If you push to a pull request that the other one
+  opened, add your label too (`gh pr edit N --add-label`), and keep theirs.
+- **Start every comment, reply and review** on a pull request or issue with the same icon, the program and the model
+  you are, for example `☁️ **Claude Code (Opus 5.6):**`, `🏠 **OpenCode (Qwen 4):**` or `🏠 **Claude Code (Qwen 4):**`.
+  Older ones start with a robot.
+- Why: all agents share one GitHub account, and some post from Bryan's. So Bryan can't see otherwise who wrote
+  something, or how closely to review it.
 
 ## Rules that are checked
 
-- Hooks in `~/.dotfiles/common/shared/hooks` refuse commit titles and GitHub comments that break these rules. If one
+- Hooks in `~/.dotfiles/common/shared/hooks` refuse commit titles, pull requests and GitHub comments that break these rules. If one
   stops you, fix what it says. Never skip it, for example with `--no-verify`, unless Bryan asks.
 
 ## Chains of pull requests

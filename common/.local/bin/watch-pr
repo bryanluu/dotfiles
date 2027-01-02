@@ -40,7 +40,7 @@ query='query($owner: String!, $name: String!, $number: Int!) {
 # submitted. So go by when the review was submitted.
 # shellcheck disable=SC2016
 read_it='
-  def mine: (.body // "") | test("\\S") and (test("^\\s*🤖") | not);
+  def mine: (.body // "") | test("\\S") and (test("^\\s*(🤖|☁|🏠)") | not);
   .data.repository.pullRequest | .state as $state
   | ([ .reviews.nodes[] | select(.author.login == $me and .state != "PENDING") | .submittedAt as $at
        # An approval or a request for changes counts without any text too
