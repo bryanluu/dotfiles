@@ -74,6 +74,9 @@ Linked from `common/` in the dotfiles. What only applies to one machine goes in 
   Then use `-D`, and delete GitHub's copy too, without asking, but only if nothing would be lost:
   `git fetch && git diff --quiet BRANCH origin/main` succeeds, so the files are the same. If they differ, ask.
 - After a merge, switch back to `main` (or the branch it was merged into) and pull, before deleting anything.
+- Except in `~/.dotfiles`: a pull there changes this computer at once, so ask Bryan before pulling. The branch can go
+  before that. `-d` refuses while `main` is behind, so use `-D` once this succeeds:
+  `git fetch && git merge-base --is-ancestor BRANCH origin/main`.
 
 ## Sending files to Bryan
 
