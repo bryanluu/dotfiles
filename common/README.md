@@ -104,14 +104,14 @@ Claude notices what I do on its pull requests, so I don't have to tell it. It ru
 - **Merge:** it cleans up.
 - **Close without merging:** it changes nothing, and asks.
 
-Only comments from my own account (`bryanluu`) count, even when the agent is logged in to GitHub as someone else, and not those that start with a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
+Only comments from my own account (`bryanluu`) count, even when the agent is logged in to GitHub as someone else, and not those that start with ☁️, 🏠 or a robot, which an AI wrote. To stop it, tell Claude to wait. It works while the session is open; a resumed one starts watching again.
 
 ## Rules that are checked
 
 AI models can forget instructions, so two rules also have a hook, in `shared/hooks/`:
 
 - **`commit-title`:** Git refuses a commit in my own GitHub repos if its title is over 50 characters, or doesn't start with a gitmoji from `shared/gitmoji.txt`. It applies to everyone, me included. `git commit --no-verify` skips it once. Some projects come with Git hooks of their own, for example to run tests before each commit. Those still run as well: this one is added to them, and doesn't replace them. That needs Git 2.54, which Main Framework and the MacBook (from Homebrew) have. The iMac's is older and ignores it.
-- **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
+- **`github-label`:** Claude Code refuses to post a comment on GitHub that doesn't say which program and model wrote it, and to open a pull request without the label ☁️ Claude or 🏠 Local AI, whichever model it runs. It doesn't apply to OpenCode. To add it to a machine, copy `hooks` from another machine's `.claude/settings.json`.
 
 A third one, **`watch-reminder`**, refuses nothing. It tells Claude Code to start `watch-pr` after opening a pull request, or when a session is resumed.
 

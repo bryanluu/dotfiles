@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
-# Claude Code hook, for any model: stops a comment on GitHub that doesn't say an AI wrote
-# it. Each machine's .claude/settings.json turns it on. It gets the command as JSON, and
-# exit code 2 stops it and shows the model why. It catches slips, not every trick.
+# Claude Code hook, for any model: stops a comment on GitHub that doesn't say which AI wrote
+# it, and a pull request in my own repos without the label of its lane, local AI or Claude.
+# Each machine's .claude/settings.json turns it on. It gets the command as JSON, and exit
+# code 2 stops it and shows the model why. It catches slips, not every trick.
 set -uo pipefail
 input=$(cat)
 command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty') || exit 0
-label='🤖 \*\*[^*]+ \([^)]+\):\*\*'
+# ☁️ for Claude's models, 🏠 for the others. The cloud can come with or without its last, invisible character
+claudes='(Opus|Sonnet|Haiku|Fable|Claude)'
+label='(☁(️)?|🏠) \*\*[^*]+ \([^)]+\):\*\*'
+fits() { # text: says who wrote it, with the icon that belongs to the model
+  local found model
+  found=$(printf '%s\n' "$1" | grep -oE -- "$2$label" | head -1)
+  [ -n "$found" ] || return 1
+  model=$(printf '%s\n' "$found" | sed -E 's/.*\(([^)]+)\):\*\*$/\1/')
+  if printf '%s\n' "$model" | grep -iE "$claudes" > /dev/null; then case $found in *☁*) ;; *) return 1 ;; esac
+  else case $found in *🏠*) ;; *) return 1 ;; esac; fi
+}
 
 # At the start of a command, so text that only mentions one is fine
 start='(^|[;&|({`])[[:space:]]*((then|do|else|!|[A-Za-z_]+=[^[:space:]]*)[[:space:]]+)*'
@@ -13,6 +24,22 @@ is() { printf '%s\n' "$one_line" | grep -E -- "$start$1" > /dev/null; }
 has() { printf '%s\n' "$one_line" | grep -E -- "$1" > /dev/null; }
 # A command can go on after a backslash
 one_line=$(printf '%s\n' "$command" | awk '{ if (sub(/\\$/, "")) printf "%s ", $0; else print }')
+
+folder=$(printf '%s' "$input" | jq -r '.cwd // "."')
+mine() { # the repo it goes to is one of my own
+  local repo
+  repo=$(printf '%s\n' "$one_line" | sed -nE "s/.* (-R|--repo)[ =]?[\"']?([^\"' ]+).*/\2/p" | head -1)
+  [ -n "$repo" ] || repo=$(git -C "$folder" config remote.origin.url 2>/dev/null)
+  case $repo in bryanluu/*|*github.com[:/]bryanluu/*) ;; *) return 1 ;; esac
+}
+if is 'gh +pr +create' && mine && ! has ' (--label|-l)[ =]?[^-]*(🏠 Local AI|☁(️)? Claude)' && ! has ' (--help|-h)( |$)'; then
+  cat >&2 <<'WHY'
+Not opened: a pull request needs the label of the lane you work in, so Bryan sees in the list who made it.
+Add one of these: --label "☁️ Claude" if your model is one of Claude's, or --label "🏠 Local AI" if it isn't.
+If the repo doesn't have that label yet, make it first with gh label create.
+WHY
+  exit 2
+fi
 
 if is 'gh +(pr|issue) +comment' && ! has '--delete-last'; then :
 elif is 'gh +pr +review' && has ' (-b|--body|-F|--body-file)[ =]'; then :
@@ -22,16 +49,17 @@ elif is 'gh +api +graphql' && has '(addComment|addPullRequestReview|addDiscussio
 else exit 0; fi
 
 # The label is in the command itself, or at the start of the file it sends
-printf '%s\n' "$command" | grep -E -- "$label" > /dev/null && exit 0
+fits "$command" '' && exit 0
 file=$(printf '%s\n' "$one_line" | sed -nE "s/.*( -F| --body-file|body=@)[ =]?[\"']?([^\"' ;|&]+).*/\2/p" | head -1)
 case $file in \~/*) file=$HOME/${file#??} ;; esac
-cd "$(printf '%s' "$input" | jq -r '.cwd // "."')" 2>/dev/null || true
-[ -f "$file" ] && head -1 "$file" | grep -E -- "^$label" > /dev/null && exit 0
+cd "$folder" 2>/dev/null || true
+[ -f "$file" ] && fits "$(head -1 "$file")" '^' && exit 0
 
 cat >&2 <<'WHY'
-Not sent: comments go out from Bryan's account, so they must say an AI wrote them.
-Start the text with a robot, the program and your own model, for example:
-🤖 **Claude Code (Opus 5.6):** ...
+Not sent: a comment must say which AI wrote it, so Bryan sees who he's talking to.
+Start the text with an icon, the program and your own model: ☁️ for Claude's models, 🏠 for any other, for example:
+☁️ **Claude Code (Opus 5.6):** ...
+🏠 **OpenCode (Qwen 4):** ...
 If the text is in a file, start the file with it, and write the file's path without variables.
 WHY
 exit 2
