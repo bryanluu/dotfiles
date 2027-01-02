@@ -55,7 +55,8 @@ opencode --continue
 
 `opencode-phone off` stops other devices from reaching it, and `opencode-phone reset` signs them all out, such as after losing a phone.
 
-- It asks before running a command or changing a file. On the phone, the big button is **Allow always**. For **once**, tap the arrow next to it.
+- It asks before running a command or changing a file, except what a project's own list allows. On the phone, the big button is **Allow always**. For **once**, tap the arrow next to it.
+- Choose **once** for anything that deletes, sends or runs code. **Allow always** saves a broad rule for the whole project: after allowing one `rm` that way, it never asks about `rm` there again.
 - A signed-in device can run anything here, so keep a passcode on it.
 - Use OpenCode for local models, and Claude Code with Remote Control for Claude.
 - Its sessions are separate from Claude Code's: neither can open, change or delete the other's. Both can change the same project files though, so don't have them work in the same folder at once.
