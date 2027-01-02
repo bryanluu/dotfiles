@@ -10,6 +10,8 @@
 #   backup-files restic ...      any other restic command, such as: restic find NAME
 #   backup-files setup           once: make the password, and the place for the backups
 #
+# If the MacBook is offline, it stops with code 75, and the timer's service tries again every hour.
+#
 # The password is in ~/.config/restic/password. Without it nobody can open the backups,
 # so keep a copy in a password manager. See main_framework/README.md
 set -euo pipefail
@@ -36,6 +38,19 @@ usage() { sed -n '2,/^# so keep/p' "$0" | sed 's/^# \{0,1\}//'; }
 run() { restic -o sftp.args="-o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" "$@"; }
 command -v restic > /dev/null || die "restic isn't installed. See main_framework/README.md"
 
+# Is the MacBook out of reach? If it answers but refuses, that's a real problem, not this
+offline() {
+  local said
+  case $RESTIC_REPOSITORY in sftp:"$host":*) ;; *) return 1 ;; esac
+  ! said=$(LC_ALL=C ssh -n -o BatchMode=yes -o ConnectTimeout=15 -- "$host" true 2>&1) || return 1
+  case $said in *"timed out"*|*"No route to host"*|*"unreachable"*|*"Host is down"*|*"Could not resolve"*) ;; *) return 1 ;; esac
+}
+# Checked after a failure, as the MacBook can also go offline halfway
+failed() { # code
+  ! offline || { echo "backup-files: $host is offline, so this backup isn't finished" >&2; exit 75; }
+  exit "$1"
+}
+
 backup() {
   local args=() item code=0
   for item in "${skip[@]}"; do args+=(--exclude "$item"); done
@@ -43,10 +58,10 @@ backup() {
   mkdir -p "$state"
   # 3 means it worked, but some files couldn't be read, such as ones deleted meanwhile
   run backup --quiet --tag files --retry-lock 10m "${args[@]}" || code=$?
-  case $code in 0) ;; 3) echo "backup-files: a few files couldn't be read. The rest are backed up" >&2 ;; *) return "$code" ;; esac
+  case $code in 0) ;; 3) echo "backup-files: a few files couldn't be read. The rest are backed up" >&2 ;; *) failed "$code" ;; esac
   # "dotfiles health" warns when this file gets old
   date '+%Y-%m-%d %H:%M' > "$state/last-backup"
-  run forget --quiet --tag files --group-by host,tags --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune
+  run forget --quiet --tag files --group-by host,tags --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune || failed $?
 }
 
 setup() {

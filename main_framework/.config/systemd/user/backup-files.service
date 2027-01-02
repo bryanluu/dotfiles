@@ -4,6 +4,11 @@ Description=Back up my files to the MacBook
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/backup-files
+# 75 means the MacBook is offline, so try again in an hour, until it's back. Meanwhile it doesn't
+# count as failed, and "dotfiles health" warns once the last backup is over 3 days old.
+# Don't add SuccessExitStatus=75, as this kind of service isn't tried again after a success.
+RestartForceExitStatus=75
+RestartSec=1h
 # Give way to everything else
 Nice=15
 IOSchedulingClass=idle
